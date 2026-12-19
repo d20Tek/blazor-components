@@ -1,5 +1,9 @@
 # Release Notes
 
+## Release v1.11.22 (unreleased)
+* Updated the Microsoft.AspNetCore 10.0.x package references to 10.0.16.
+* Security: this update moves the transitive Microsoft.Extensions.Validation dependency to the patched 10.0.16 version, addressing the high-severity denial-of-service advisory GHSA-rqwp-67g9-2w53.
+
 ## Release v1.11.21
 * Updated package reference to newest .net10 versions.
 * Last release before upgrading to .net11.
