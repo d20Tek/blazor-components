@@ -17,6 +17,8 @@ public abstract class BaseComponent : ComponentBase
 
     protected string? CssStyles { get; set; } = null;
 
+    protected bool IsInteractive => RendererInfo.IsInteractive;
+
     protected override void OnParametersSet()
     {
         CssClass = CalculateCssClasses();

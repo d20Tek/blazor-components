@@ -1,0 +1,18 @@
+@inherits LayoutComponentBase
+
+<header class="site-header">
+    <a class="brand" href="">d20Tek Components (Static SSR)</a>
+    <nav class="site-nav" aria-label="Main">
+        <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+    </nav>
+</header>
+
+<main class="site-main">
+    @Body
+</main>
+
+@* Confirms at a glance that pages render statically: this should read "Static" and "not interactive". *@
+<footer class="site-footer">
+    Renderer: <strong>@RendererInfo.Name</strong>
+    (@(RendererInfo.IsInteractive ? "interactive" : "not interactive"))
+</footer>

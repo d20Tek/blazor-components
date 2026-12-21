@@ -20,6 +20,7 @@
     <File Path="plans/flyout-menu.md" />
     <File Path="plans/future-features.md" />
     <File Path="plans/offset-pager-plan.md" />
+    <File Path="plans/ssr-components.md" />
     <File Path="plans/theme-manager.md" />
   </Folder>
   <Folder Name="/Components/">
@@ -39,6 +40,7 @@
     <Project Path="src/D20Tek.BlazorComponents.Vertically/D20Tek.BlazorComponents.Vertically.csproj" />
   </Folder>
   <Folder Name="/Samples/">
+    <Project Path="samples/D20Tek.FullSample.Ssr/D20Tek.FullSample.Ssr.csproj" />
     <Project Path="samples/D20Tek.FullSample.Wasm/D20Tek.FullSample.Wasm.csproj" />
   </Folder>
   <Folder Name="/Tests/">
