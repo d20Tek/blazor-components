@@ -1,17 +1,19 @@
 @page "/"
 
-<PageTitle>d20Tek Components - Static SSR</PageTitle>
+<PageTitle>d20Tek Components SSR Sample</PageTitle>
 
 <h1>d20Tek Blazor Components: Static SSR</h1>
 
 <p>
     This sample runs as a static server-side rendered Blazor app: no interactive render mode, no circuit and no
     WebAssembly. Pages render on the server, and enhanced navigation and form handling come from
-    <code>blazor.web.js</code>.
+    <code>blazor.web.js</code>. The top bar shows the active renderer, so you can confirm every page renders
+    statically.
 </p>
 
-<h2>Demo pages</h2>
-<p>
-    Each component that supports static SSR gets a demo page here as it is added. The footer shows the active
-    renderer, so you can confirm every page renders statically.
-</p>
+<h3>Demo pages</h3>
+<p>Each component that supports static SSR gets a demo page here as it is added.</p>
+<ul>
+    <li><a href="result-alert">Result Alert</a>: success and failure alerts; the close button is hidden in static SSR.</li>
+    <li><a href="tiles">Tiles</a>: <code>LinkTile</code> links with image, icon and initials media, including a broken image fallback.</li>
+</ul>

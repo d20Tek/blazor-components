@@ -1,18 +1,22 @@
 @inherits LayoutComponentBase
 
-<header class="site-header">
-    <a class="brand" href="">d20Tek Components (Static SSR)</a>
-    <nav class="site-nav" aria-label="Main">
-        <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
-    </nav>
-</header>
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
 
-<main class="site-main">
-    @Body
-</main>
+    <main>
+        <div class="top-row px-4">
+            @* Confirms at a glance that pages render statically: this should read "Static". *@
+            <span class="render-mode" title="Active renderer">
+                Renderer: <strong>@RendererInfo.Name</strong>@(RendererInfo.IsInteractive ? " (interactive)" : null)
+            </span>
+            <ThemeToggle />
+            <a href="https://d20tek.com/projects/blazor-components" target="_blank">About</a>
+        </div>
 
-@* Confirms at a glance that pages render statically: this should read "Static" and "not interactive". *@
-<footer class="site-footer">
-    Renderer: <strong>@RendererInfo.Name</strong>
-    (@(RendererInfo.IsInteractive ? "interactive" : "not interactive"))
-</footer>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>

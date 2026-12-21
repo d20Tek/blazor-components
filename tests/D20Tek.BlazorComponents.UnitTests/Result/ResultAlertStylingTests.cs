@@ -107,6 +107,7 @@ public sealed partial class ResultAlertTests
     public void Render_ShowCloseButton_RendersButtonAndDismissFiresCallback()
     {
         // arrange
+        this.UseInteractiveRenderer();
         var dismissed = false;
         var cut = Render<ResultAlert<TestModel>>(parameters => parameters
             .Add(p => p.Result, SuccessResult())
@@ -125,6 +126,7 @@ public sealed partial class ResultAlertTests
     public void Render_CustomCloseButtonAriaLabel_IsApplied()
     {
         // arrange - act
+        this.UseInteractiveRenderer();
         var cut = Render<ResultAlert<TestModel>>(parameters => parameters
             .Add(p => p.Result, SuccessResult())
             .Add(p => p.ShowCloseButton, true)
@@ -132,5 +134,19 @@ public sealed partial class ResultAlertTests
 
         // assert
         Assert.Contains("aria-label=\"Close alert\"", cut.Markup);
+    }
+
+    [TestMethod]
+    public void Render_ShowCloseButtonWithStaticRenderer_OmitsButtonButRendersAlert()
+    {
+        // arrange - act
+        this.UseStaticRenderer();
+        var cut = Render<ResultAlert<TestModel>>(parameters => parameters
+            .Add(p => p.Result, SuccessResult())
+            .Add(p => p.ShowCloseButton, true));
+
+        // assert
+        Assert.IsEmpty(cut.FindAll(".result-alert__close-btn"));
+        Assert.IsNotNull(cut.Find("[role=alert] .result-alert__body"));
     }
 }

@@ -7,7 +7,7 @@ public class TileMediaTests
     public void Render_WithImageUrl_RendersImageAndNoAvatar()
     {
         // Arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // Act
         var comp = ctx.Render<Tile>(p => p
@@ -59,7 +59,7 @@ public class TileMediaTests
     public void Render_WithIconCssClassAndImageUrl_ImageTakesPrecedence()
     {
         // Arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // Act
         var comp = ctx.Render<Tile>(p => p

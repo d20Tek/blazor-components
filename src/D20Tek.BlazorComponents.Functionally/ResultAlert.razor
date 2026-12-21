@@ -69,7 +69,8 @@ else if (ShouldShowAlert())
             }
         </div>
 
-        @if (ShowCloseButton)
+        @* Dismissing needs an event handler, so static SSR omits the button. *@
+        @if (ShowCloseButton && IsInteractive)
         {
             <button type="button" class="result-alert__close-btn" aria-label="@CloseButtonAriaLabel" @onclick="HandleDismiss">
                 &times;

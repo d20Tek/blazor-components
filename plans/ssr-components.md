@@ -51,8 +51,8 @@ Renders the same visual structure as `Pager`, but every control is an `<a href>`
 
 ### 2. LinkTile (fix, `.Tiles`)
 `LinkTile` already renders `<a href>` and navigates in SSR. Changes in `TileFrame.razor`:
-- Attach `@onclick` only when `Owner` has an `OnClicked` delegate (use `@onclick` conditionally via an attribute dictionary or a separate branch) so SSR output has no dead handler.
-- Image fallback: when `!RendererInfo.IsInteractive`, do not depend on `@onerror`. Render the abbreviation avatar behind the `<img>` (CSS stacking) so a broken image degrades visually without script.
+- Attach `@onclick` only when `Owner.Clicked` has a delegate (a `ClickHandler` property returns a default `EventCallback` otherwise, which Blazor omits), so the render tree carries no dead handler.
+- Image fallback: when `!RendererInfo.IsInteractive`, do not depend on `@onerror`. Render the abbreviation avatar with the image layered over it as a CSS `background-image` (`.tile-image-overlay`, URL escaped for CSS). A background that fails to load draws nothing, so the avatar shows through. (A broken `<img alt="">` was tried first, but Chrome still draws a broken-image icon when the image has a CSS size.)
 - Footer `@onclick:stopPropagation` is harmless in SSR. Leave it.
 - `Tile` (button-based) is interactive-only by nature. Document that SSR apps should use `LinkTile`.
 

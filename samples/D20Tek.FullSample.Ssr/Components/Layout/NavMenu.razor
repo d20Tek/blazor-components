@@ -1,0 +1,25 @@
+<div class="top-row ps-3 navbar navbar-dark" style="background-color: darkgreen;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">d20Tek Components SSR</a>
+    </div>
+</div>
+
+@* Static SSR has no @onclick, so the phone-width menu toggle is a styled checkbox (as in the Blazor Web App
+   template). Clicking a link unchecks it so the menu closes after enhanced navigation. *@
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="oi oi-home" aria-hidden="true"></span> Home
+            </NavLink>
+            <NavLink class="nav-link" href="result-alert" Match="NavLinkMatch.All">
+                <span class="oi oi-check" aria-hidden="true"></span> Result Alert
+            </NavLink>
+            <NavLink class="nav-link" href="tiles" Match="NavLinkMatch.All">
+                <span class="oi oi-grid-three-up" aria-hidden="true"></span> Tiles
+            </NavLink>
+        </div>
+    </nav>
+</div>

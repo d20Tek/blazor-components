@@ -1,4 +1,4 @@
-namespace D20Tek.BlazorComponents.UnitTests.Core;
+namespace D20Tek.BlazorComponents.UnitTests;
 
 internal static class RendererInfoExtensions
 {

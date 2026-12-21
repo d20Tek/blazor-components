@@ -1,0 +1,13 @@
+@* Static SSR has no @onclick: js/theme.js handles clicks on [data-theme-toggle], and CSS shows the label that
+   matches the current theme. *@
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false"
+        title="Toggle dark mode" aria-label="Dark mode">
+    <span class="theme-toggle__to-dark">
+        <span class="oi oi-moon" aria-hidden="true"></span>
+        <span class="theme-toggle__label">Dark</span>
+    </span>
+    <span class="theme-toggle__to-light">
+        <span class="oi oi-sun" aria-hidden="true"></span>
+        <span class="theme-toggle__label">Light</span>
+    </span>
+</button>
