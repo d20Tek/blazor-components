@@ -1,0 +1,160 @@
+# SSR Component Enhancements
+
+## Understanding
+Add static server-side rendering (SSR) support to the component suite so Blazor apps that use static SSR with enhanced navigation (no circuit, no WebAssembly) get working components. Some components only need a fix to their non-interactive render path. Most get a new SSR-friendly sibling component in the **existing** package. The new components must also work under interactive render modes, so they are named by behavior (`LinkTile`, `LinkPager`) rather than by render mode.
+
+Scope (branch `features/ssr-component-enhancements`):
+1. **Pager**: new `LinkPager` (anchor/query-string based).
+2. **LinkTile**: fix `TileFrame` so it is inert-handler free in SSR.
+3. **ResultAlert**: hide the close button when rendering non-interactively.
+4. **Modal**: new `StaticDialog` built on native `<dialog>` + invoker commands.
+5. **ToggleSwitch**: new `SwitchInput`, a styled native checkbox form control.
+6. **FlyoutMenu**: new `PopoverMenu` built on the Popover API.
+7. **Menus**: new `PopoverPanel`, a generic popover disclosure for arbitrary content (navigation links, search forms).
+
+## Packaging Decision
+SSR components live as new component types in the existing per-family packages. **No `*.Ssr` package.**
+- Packages are grouped by component family, not by render mode. Users looking for a pager look in `.Pager`.
+- SSR siblings reuse the existing internal types (`PageWindow`, `PageListHelper`, `*SizeMetadata`, `TileFrame`), scoped CSS and `BaseComponent`. A separate package would force those types to become public.
+- Everything needed is in `Microsoft.AspNetCore.Components.Web` (already referenced): anchors, `NavigationManager.GetUriWithQueryParameter`, `[SupplyParameterFromQuery]`, `[SupplyParameterFromForm]`, `RendererInfo.IsInteractive` (net9.0+, both target frameworks). WASM consumers take on no new dependencies.
+- The `.All` meta-package, release pipeline and versioning are unchanged.
+
+**Exception rule:** if a future component needs server-only APIs (`HttpContext`, `IHttpContextAccessor`, `FrameworkReference Microsoft.AspNetCore.App`), it goes into a new `D20Tek.BlazorComponents.Server` package so WASM consumers never pull a server framework reference. Nothing in this plan needs that.
+
+## Assumptions
+- Target frameworks stay `net9.0;net10.0` (`src/Directory.Build.props`). `RendererInfo.IsInteractive` and `RendererInfo.Name` are available on both.
+- "Fix" changes must be non-breaking: no parameter removals, and interactive behavior stays the same.
+- New SSR components inherit `BaseComponent` and follow existing conventions (`Size` metadata, `CssClass`/`CssStyles`, `RemainingAttributes`, `IsVisible`, BEM-style class names, `--d20tek-*` tokens).
+- **Browser baseline:** native `<dialog>`, the Popover API (`popover`, `popovertarget`) and Invoker Commands (`commandfor`, `command`) are relied on directly. `<dialog closedby="any">` is used as progressive enhancement only (no fallback required where unsupported). CSS anchor positioning is progressive enhancement for menu placement, with a fixed default placement as the fallback.
+- **Enhanced navigation cleanup:** open top-layer elements (`dialog[open]`, `:popover-open`) can survive an enhanced-navigation DOM patch. Each package that ships a top-layer component (Modal, Menus) ships a tiny optional script that subscribes to `Blazor.addEventListener('enhancedload', …)` and closes open D20Tek dialogs/popovers. It is opt-in via a `<script>` tag (documented). Core is a plain `Microsoft.NET.Sdk` library with no `wwwroot`, so the script lives in each package's existing `wwwroot`.
+- **SwitchInput usage modes** (confirmed): (a) a field inside a posted form, read with `[SupplyParameterFromForm]` / `EditForm FormName`; (b) a field inside a `method="get"` filter form, read back with `[SupplyParameterFromQuery]`.
+- No JS interop (`IJSRuntime`) in any SSR component. Optional static scripts only, and every component works without them.
+
+## Component Plans
+
+### 1. LinkPager (new, `.Pager`)
+Renders the same visual structure as `Pager`, but every control is an `<a href>` with the target page in the query string, so paging is a normal GET and works with enhanced navigation.
+
+| Parameter | Type | Default | Purpose |
+|---|---|---|---|
+| `CurrentPage` | `int` | `1` | Active page (consumer reads it via `[SupplyParameterFromQuery]`). |
+| `TotalItems` / `PageSize` | `int` | (as `Pager`) | Same semantics as `Pager`. |
+| `PageParameterName` | `string` | `"page"` | Query key written to hrefs. |
+| `PageSizeParameterName` | `string` | `"pageSize"` | Query key for the page-size selector. |
+| `HrefBuilder` | `Func<int, string>?` | `null` | Override for custom routes (e.g. `/books/page/3`). When null, uses `NavigationManager.GetUriWithQueryParameter`. |
+| `ShowNumbers`, `ShowFirstLast`, `ShowDescription`, `DisableResponsive`, labels | | (as `Pager`) | Parity with `Pager`. |
+| `ShowPageSizeSelector` | `bool` | `false` | Renders a `<form method="get">` with a `<select name="@PageSizeParameterName">` and a submit button (no `@onchange`). Preserves other query values as hidden inputs. |
+
+- Disabled prev/next render as `<span aria-disabled="true">` (anchors cannot be disabled); the current page gets `aria-current="page"`.
+- Reuse `PageWindow`/`PageListHelper` unchanged. Extract shared markup only if the duplication becomes significant. Reuse `Pager.razor.css` class names so theming tokens apply.
+- No `CurrentPageChanged` callback (there is nothing to call in SSR). This is documented as the key difference from `Pager`.
+
+### 2. LinkTile (fix, `.Tiles`)
+`LinkTile` already renders `<a href>` and navigates in SSR. Changes in `TileFrame.razor`:
+- Attach `@onclick` only when `Owner` has an `OnClicked` delegate (use `@onclick` conditionally via an attribute dictionary or a separate branch) so SSR output has no dead handler.
+- Image fallback: when `!RendererInfo.IsInteractive`, do not depend on `@onerror`. Render the abbreviation avatar behind the `<img>` (CSS stacking) so a broken image degrades visually without script.
+- Footer `@onclick:stopPropagation` is harmless in SSR. Leave it.
+- `Tile` (button-based) is interactive-only by nature. Document that SSR apps should use `LinkTile`.
+
+### 3. ResultAlert (fix, `.Functionally`)
+- Render the close button only when `ShowCloseButton && IsInteractive`. In static SSR the button is omitted, since it could never fire `OnDismiss`. No new parameters.
+- Document in the README that `ShowCloseButton` / `OnDismiss` have no effect under static SSR.
+- `OnResultRendered` / `OnErrorsShown` / `OnSuccessShown` callbacks: verify they still fire during static render (they are invoked from lifecycle methods, not events). Add tests.
+
+### 4. StaticDialog (new, `.Modal`)
+A modal that opens and closes with browser features only, and posts its form back to the server.
+
+- Renders `<dialog id="@Id" class="modal-dialog …" closedby="@(LightDismiss ? "any" : "closerequest")">` with the same header/body/footer structure and CSS classes as `ModalDialog` (reuse `ModalDialogSizeMetadata`, `ModalDialogPositionMetadata`, `Modal.css` tokens).
+- Opening: a companion `DialogTrigger` component renders `<button type="button" commandfor="@DialogId" command="show-modal" aria-haspopup="dialog">@ChildContent</button>`. It takes `DialogId` (required), `ChildContent` (button content, e.g. a "?" glyph or icon) and `RemainingAttributes` (class, `aria-label`, etc. pass through to the button). Consumers can also hand-write the attributes.
+- Closing: the close and cancel buttons use `command="close"`.
+- **Form is optional:** the `<form method="post" @formname="@FormName">` wrapper with `<AntiforgeryToken />` and a real `type="submit"` button renders only when `ShowSubmitButton` is true or `FormName` is set. The post is handled server-side via `[SupplyParameterFromForm]`. Without it, the dialog is a plain informational modal (help text, details) with no form markup.
+- `ShowCancelButton` defaults to `false` on `StaticDialog` (an informational dialog closes with the close button, Esc or light dismiss). Note that this differs from `ModalDialogBase`'s `true` default, so set it in the `StaticDialog` constructor or don't inherit that parameter's default.
+- `FooterContent` (`RenderFragment?`): rendered in the footer before any cancel/submit buttons, e.g. a "See all help" link. The footer renders when `FooterContent` or either button is present.
+- **Accessible name (default behavior):** the title `<h2>` gets a generated id (`{Id}-title`) and the `<dialog>` gets `aria-labelledby` pointing to it. No parameter.
+- `OpenOnRender` (`bool`) renders the dialog already open for server-driven cases (e.g. re-show after a failed validation post). Because `open` alone is non-modal, the optional `Modal.ssr.js` script upgrades it with `showModal()`.
+- Parameters: `Id` (required for `commandfor`), `Title`, `Summary`, `ChildContent`, `FooterContent`, `FormName`, `ShowCloseButton`, `ShowCancelButton` (default `false`), `ShowSubmitButton` (default `false`), `SubmitButtonText`, `CancelButtonText`, `Position`, `LightDismiss` (`bool`, default `false`), `OpenOnRender`.
+- The close button, backdrop and sizing use the existing `ModalDialog` styles and `Modal.css` tokens. No new customization parameters.
+- `wwwroot/Modal.ssr.js` (optional, external file, so it works under a strict Content Security Policy) provides progressive-enhancement fallbacks for StaticDialogs, selected by a dedicated class (e.g. `dialog.static-dialog`). It uses a single document-level click listener attached once, so it survives enhanced navigation replacing elements:
+  1. **Invoker commands fallback:** when `"command" in HTMLButtonElement.prototype` is false, handle `button[commandfor]` clicks for `show-modal` / `close`.
+  2. **Light-dismiss fallback:** when `"closedBy" in HTMLDialogElement.prototype` is false, close a `closedby="any"` dialog when a click lands on the `<dialog>` element outside its content box (backdrop click).
+  3. **Close on link click:** a click on `a[href]` inside an open StaticDialog closes it *before* navigation, so enhanced navigation never patches an open modal.
+  4. **Enhanced navigation cleanup:** close any open StaticDialog on `Blazor.addEventListener('enhancedload', …)`.
+  5. **`OpenOnRender` upgrade:** re-open `open` dialogs with `showModal()` so they are truly modal.
+- Testing note: the fallbacks can't be covered by bUnit. Verify by hand in the SSR sample in a browser without invoker commands and one without `closedby` (or by forcing the feature-detection flags off).
+
+### 5. SwitchInput (new, `.ToggleSwitch`)
+A switch is a checkbox with a different look, so the SSR version is a plain form control.
+- Renders `<input type="checkbox" role="switch" name="@Name" value="@Value" id="…" checked="@Checked">` + `<label for>` with the existing `ToggleSwitch.razor.css` styling and `ToggleColor` support.
+- Parameters: `Name` (required), `Value` (`string`, default `"true"`), `Checked`, `Label`, `ToggleColor`, `Disabled`, `AriaDescribedBy` via `RemainingAttributes`.
+- **Unchecked posts:** browsers omit unchecked checkboxes. Add an `EmitHiddenFalse` (`bool`, default `true`) option that renders `<input type="hidden" name="@Name" value="false">` *before* the checkbox, so model binding to `bool` receives `false`/`true` correctly (the checked value wins as the last value).
+- Usage mode (a): inside a posted form, bound with `[SupplyParameterFromForm]`. Usage mode (b): inside a `method="get"` filter form, read with `[SupplyParameterFromQuery]`. Document both with samples.
+- Consider (later) whether the `EditForm`-bound case should be an `InputBase<bool>` derivative (`InputSwitch`) for validation integration. It is out of scope unless requested.
+- Existing `ToggleSwitch`: no changes needed beyond documenting that it requires interactivity.
+
+### 6. PopoverMenu (new, `.Menus`)
+A flyout built on the Popover API. The browser handles the outside click, Esc, top-layer rendering and returning focus to the trigger. Hand-built `<details><summary>` menus get none of these, and they stay open across enhanced navigation.
+- Markup: trigger `<button popovertarget="@PopupId" aria-haspopup="menu">` (kebab SVG / `TriggerIcon` / custom `Trigger` fragment, matching `FlyoutMenu`), popup `<div id="@PopupId" popover="auto" role="menu">`.
+- **Links only for v1.** Reuse the entry model and renderers for `IMenuEntry`, `MenuLinkItem`, `MenuSeparatorItem`, `MenuHeaderItem`, and the `MenuLink`/`MenuSeparator`/`MenuHeader` child components. `PopoverMenu` does not render `MenuActionItem` / `MenuItem` (callback-based) entries. This is documented, and a `Debug.WriteLine` warning is emitted when one is passed. Form-post actions are a possible later addition.
+- **Placement:** CSS anchor positioning (`anchor-name` on trigger, `position-anchor` + `position-try-fallbacks` on popup) mapped from the existing `MenuPlacement` enum. Fallback where unsupported: fixed `BottomEnd` placement relative to the trigger. No JS measurement.
+- `popover="auto"` gives single-open behavior within the document for free (opening one auto popover closes others that aren't its ancestors), which covers `SingleOpen`. `GroupName` is not applicable.
+- Keyboard: Esc and focus return come from the browser. Arrow-key roving focus needs script. Ship it in the optional `Menu.ssr.js` (arrow/Home/End/type-ahead + `enhancedload` cleanup that calls `hidePopover()` on open D20Tek menus). Without the script, Tab navigation still works.
+- Link entries close the menu on navigation (enhanced nav plus the cleanup script). Without the script, links still navigate and the popover closes on a full page load.
+- Reuse `Menu.css` tokens (`--d20tek-menu-*`) and the structural class names so theming is shared with `FlyoutMenu`.
+
+### 7. PopoverPanel (new, `.Menus`)
+A popover disclosure that holds arbitrary content. It covers the common SSR header pattern of collapsing the navigation links and a search form into a hamburger panel on small screens. Today that pattern is typically hand-built with `<details><summary>`, which doesn't close on an outside click, Esc, or enhanced navigation. Unlike `PopoverMenu`, it has no `role="menu"`, so it can contain forms, inputs and any markup, and it follows the ARIA disclosure pattern recommended for site navigation.
+
+- Markup: trigger `<button type="button" popovertarget="@PanelId" aria-controls="@PanelId" aria-label="@TriggerAriaLabel">`, panel `<div id="@PanelId" popover="auto" class="popover-panel …">@ChildContent</div>`. `aria-expanded` is maintained by the browser for `popovertarget` invokers.
+- Parameters:
+
+| Parameter | Type | Default | Purpose |
+|---|---|---|---|
+| `ChildContent` | `RenderFragment` | (required) | Panel content: `<nav>`, a search `<form>`, anything. |
+| `Trigger` | `RenderFragment?` | `null` | Custom trigger content (rendered inside the trigger button). |
+| `TriggerIcon` | `string?` | `null` | CSS class for an icon trigger. When `null` and no `Trigger`, a built-in hamburger SVG is used. |
+| `OpenIcon` | `RenderFragment?` | `null` | Icon shown while the panel is closed. Overrides the built-in hamburger SVG. |
+| `CloseIcon` | `RenderFragment?` | `null` | Icon shown while the panel is open. Overrides the built-in "X" SVG. |
+| `ShowCloseIcon` | `bool` | `true` | Swap the trigger icon (built-in or `OpenIcon`) for the close icon (built-in or `CloseIcon`) while open, via CSS `:has(+ :popover-open)` / `:popover-open` sibling selectors (no script). |
+| `TriggerAriaLabel` | `string` | `"Menu"` | Accessible name for the trigger. |
+| `Id` | `string?` | auto | Stable panel id (needed when an app hand-writes another invoker). |
+| `Placement` | `MenuPlacement` | `BottomEnd` | Anchor-positioned placement (same mapping/fallback as `PopoverMenu`). |
+| `AnchorName` | `string?` | `null` | Anchor the panel to an app element instead of the trigger (e.g. the site header) via CSS anchor positioning (`position-anchor`). The app declares `anchor-name: --site-header` on that element, since the component can't style elements it doesn't render. |
+| `FullWidth` | `bool` | `false` | Panel spans the anchor element's width (the trigger, or `AnchorName` when set) directly below it, like a mobile header drawer. Fallback where anchor positioning is unsupported: `position: fixed`, full viewport width, with top from the `--d20tek-popover-panel-top` token. |
+| `PanelCssClass` / `TriggerCssClass` | `string?` | `null` | Extra classes. |
+
+- Shares `Menu.css` tokens (surface, border, shadow, radius, z-index) so it matches `PopoverMenu`/`FlyoutMenu` theming. Scoped `PopoverPanel.razor.css` holds the structural rules.
+- **Reset browser default popover styles** (`margin: auto` centering, `inset: 0`, border, padding, `overflow`) on the panel so only the component's placement and tokens apply. The same reset is shared with `PopoverMenu`.
+- **Responsive use** (documented, not built in): apps render their inline nav/search for wide screens and wrap the same content in a `PopoverPanel` for narrow screens, toggled with their own media queries. A `HideAbove` breakpoint parameter is out of scope for v1.
+- `Menu.ssr.js` closes an open `PopoverPanel` (and `PopoverMenu`) **when a link inside it is clicked**, before navigation, via `hidePopover()` in the same document-level click listener. It also closes them on `enhancedload` as a backstop. This matters because popover open state is not an attribute, so an enhanced-navigation DOM patch leaves it open. A form submit inside the panel (e.g. a GET search) is handled by the `enhancedload` backstop. Keyboard needs nothing more: Tab moves through content, and Esc and focus return come from the browser.
+- Works identically in interactive render modes (no `@onclick`).
+
+## Cross-cutting Work
+1. **Render-mode detection helper:** add `protected bool IsInteractive => RendererInfo.IsInteractive;` to `BaseComponent` (Core) so fixes read consistently.
+2. **SSR sample app:** add `samples/D20Tek.FullSample.Ssr` (Blazor Web App, static SSR + enhanced navigation, no interactive render mode). Add one page per component exercising GET paging, form posts, dialog submit and menu links. Register it in `blazor-components.slnx`.
+   - **Real-app migration check:** the sample's layout reproduces the motivating app's header (TomeShelf). The sample's own header puts nav links and a GET search form inline on wide screens, and inside a `PopoverPanel` anchored to the header (`AnchorName`, `FullWidth`, custom `OpenIcon`/`CloseIcon`) below 64rem. A "?" `DialogTrigger` opens an informational `StaticDialog` (`LightDismiss`, markdown body, `FooterContent` link, no form). Verify: outside click, Esc, link click and search submit all leave the panel/dialog closed after enhanced navigation; the dialog works with the `Modal.ssr.js` fallbacks forced on.
+3. **Tests (bUnit):** for each fixed component, render with a non-interactive `RendererInfo` (bUnit `SetRendererInfo(new RendererInfo("Static", false))`) and assert no `blazor:onclick` handlers are emitted and the fallback markup is present. For new components, assert the href/query generation (`LinkPager`), hidden-false emission (`SwitchInput`), `commandfor`/`command`/`popovertarget` wiring and id uniqueness (`StaticDialog`, `PopoverMenu`, `PopoverPanel`), no menu roles on `PopoverPanel` content, `OpenIcon`/`CloseIcon` and `AnchorName` output on `PopoverPanel`, and on `StaticDialog`: `aria-labelledby` matching the title id, no `<form>` when `ShowSubmitButton`/`FormName` are unset, form/antiforgery output when set, `FooterContent` rendering, and `DialogTrigger` attribute pass-through.
+4. **Docs (SSR compatibility documented explicitly):**
+   - Root README: a new "Static SSR support" section with a compatibility table covering **every** component and whether it works under static SSR (Yes / Yes, with limitations / Interactive only). Each limitation gets a note, e.g. `ResultAlert` hides its close button, and `Tile` needs interactivity, so SSR apps should use `LinkTile`. Also update the package table with the new components.
+   - Per-package READMEs: a "Using with static SSR" section for each affected component.
+   - The optional `Modal.ssr.js` / `Menu.ssr.js` scripts: what they do and how to include them.
+   - CHANGELOG / ReleaseNotes entries.
+   - The SSR sample app's home page lists the same SSR-compatible components and links to each demo page, so the docs and the sample stay in sync.
+5. **Live demo:** decide whether the SSR sample also deploys alongside `components.d20tek.com` (out of scope for this branch unless requested).
+
+## Suggested Order
+1. Cross-cutting: the `BaseComponent.IsInteractive` helper + the SSR sample app skeleton (gives a place to verify everything else).
+2. `LinkTile` fix and `ResultAlert` fix (small, validates the test approach).
+3. `LinkPager`.
+4. `SwitchInput`.
+5. `StaticDialog` + `Modal.ssr.js`.
+6. `PopoverPanel` + `Menu.ssr.js` (simplest popover; establishes the shared popover CSS/anchor placement).
+7. `PopoverMenu` (builds on the `PopoverPanel` plumbing).
+8. Docs, README table, changelog, release notes.
+
+## Decisions
+- `SwitchInput` supports both usage modes: posted form and GET filter form.
+- Names describe behavior (`LinkPager`, `StaticDialog`, `SwitchInput`, `PopoverMenu`). No `Ssr` prefix. SSR compatibility is documented per component in the READMEs and shown in the SSR sample.
+- `PopoverMenu` v1 supports links (plus separators and headers) only.
+- `ResultAlert` hides its close button when not interactive.
+- `PopoverPanel` and `StaticDialog` must be able to replace TomeShelf's hand-built header menu (`<details class="site-menu">`) and `HelpPopup` + `help.js`. That drove `OpenIcon`/`CloseIcon`, `AnchorName`, the link-click close, the optional dialog form, `FooterContent`, `DialogTrigger` content/attributes and the `Modal.ssr.js` fallbacks. The close button, accessible name and backdrop styling stay as planned, with no new customization parameters.
+- Header flyouts mixing links and a search form are served by a separate `PopoverPanel` (in `.Menus`) rather than by widening `PopoverMenu`. A form can't live inside `role="menu"`, and ARIA guidance prefers a disclosure pattern for site navigation.
