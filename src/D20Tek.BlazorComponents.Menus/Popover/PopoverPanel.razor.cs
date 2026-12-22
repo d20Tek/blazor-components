@@ -2,19 +2,6 @@ namespace D20Tek.BlazorComponents;
 
 public partial class PopoverPanel : BaseComponent
 {
-    private const string _anchorPrefix = "--";
-    private static readonly Dictionary<MenuPlacement, string> _placementCss = new()
-    {
-        { MenuPlacement.BottomStart, $"{Constants.CssPopoverPanelPanel}--bottom-start" },
-        { MenuPlacement.BottomEnd, $"{Constants.CssPopoverPanelPanel}--bottom-end" },
-        { MenuPlacement.TopStart, $"{Constants.CssPopoverPanelPanel}--top-start" },
-        { MenuPlacement.TopEnd, $"{Constants.CssPopoverPanelPanel}--top-end" },
-        { MenuPlacement.LeftStart, $"{Constants.CssPopoverPanelPanel}--left-start" },
-        { MenuPlacement.LeftEnd, $"{Constants.CssPopoverPanelPanel}--left-end" },
-        { MenuPlacement.RightStart, $"{Constants.CssPopoverPanelPanel}--right-start" },
-        { MenuPlacement.RightEnd, $"{Constants.CssPopoverPanelPanel}--right-end" },
-    };
-
     private readonly string _generatedId = $"{Constants.CssPopoverPanel}-{Guid.NewGuid():N}";
 
     public PopoverPanel() => Size = Size.None;
@@ -63,7 +50,7 @@ public partial class PopoverPanel : BaseComponent
     private bool HasCustomAnchor => !string.IsNullOrWhiteSpace(AnchorName);
 
     // The trigger is the anchor unless the app names its own element (e.g. the site header).
-    private string Anchor => HasCustomAnchor ? ToDashedIdent(AnchorName!) : ToDashedIdent(PanelId);
+    private string Anchor => PopoverAnchor.ToDashedIdent(HasCustomAnchor ? AnchorName! : PanelId);
 
     private string? TriggerStyle => HasCustomAnchor ? null : $"anchor-name: {Anchor};";
 
@@ -80,7 +67,7 @@ public partial class PopoverPanel : BaseComponent
 
     private string? PanelClasses =>
         new CssBuilder(Constants.CssPopoverPanelPanel)
-            .AddClass(_placementCss[Placement], !FullWidth)
+            .AddClass(PopoverAnchor.PlacementClass(Constants.CssPopoverPanelPanel, Placement), !FullWidth)
             .AddClass($"{Constants.CssPopoverPanelPanel}--full-width", FullWidth)
             .AddClass(PanelCssClass!, !string.IsNullOrWhiteSpace(PanelCssClass))
             .Build();
@@ -92,13 +79,4 @@ public partial class PopoverPanel : BaseComponent
 
     protected override string? CalculateCssStyles() =>
         new StyleBuilder().AddStyleFromAttributes(RemainingAttributes).Build();
-
-    // CSS anchor names are dashed idents: prefix "--" when missing and replace characters an ident can't hold.
-    private static string ToDashedIdent(string name)
-    {
-        var trimmed = name.Trim();
-        var body = trimmed.StartsWith(_anchorPrefix, StringComparison.Ordinal) ? trimmed[2..] : trimmed;
-        var safe = string.Concat(body.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-'));
-        return _anchorPrefix + safe;
-    }
 }

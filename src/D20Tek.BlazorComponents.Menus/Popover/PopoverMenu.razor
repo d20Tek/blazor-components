@@ -1,0 +1,42 @@
+@namespace D20Tek.BlazorComponents
+@inherits BaseComponent
+
+@if (IsVisible)
+{
+    <div @attributes="@RemainingAttributes" class="@CssClass" style="@CssStyles">
+        <div class="@Constants.CssTrigger">
+            <button type="button" class="@TriggerButtonCss" popovertarget="@PopupId" aria-controls="@PopupId"
+                    aria-haspopup="menu" aria-label="@TriggerAriaLabel" disabled="@Disabled" style="@TriggerStyle">
+                @if (Trigger is not null)
+                {
+                    @Trigger
+                }
+                else if (!string.IsNullOrEmpty(TriggerIcon))
+                {
+                    <i class="@TriggerIcon" aria-hidden="true"></i>
+                }
+                else
+                {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="5" r="1.6" fill="currentColor" />
+                        <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                        <circle cx="12" cy="19" r="1.6" fill="currentColor" />
+                    </svg>
+                }
+            </button>
+        </div>
+        <CascadingValue Value="this" IsFixed="true">
+            <div id="@PopupId" popover="auto" role="menu" aria-label="@TriggerAriaLabel" class="@PopupCss"
+                 style="@PopupStyle">
+                @if (Items is not null)
+                {
+                    @foreach (var entry in Items)
+                    {
+                        @RenderEntry(entry)
+                    }
+                }
+                @ChildContent
+            </div>
+        </CascadingValue>
+    </div>
+}

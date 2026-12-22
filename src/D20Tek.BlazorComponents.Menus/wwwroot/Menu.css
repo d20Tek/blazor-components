@@ -96,7 +96,12 @@
     display: inline-flex;
 }
 
-.d20tek-flyout-menu__trigger__button {
+/*
+ * The built-in trigger look. PopoverMenu applies it (--default) only when no TriggerCssClass is set, so app
+ * classes such as Bootstrap's .btn aren't overridden by this later stylesheet.
+ */
+.d20tek-flyout-menu__trigger__button,
+.d20tek-popover-menu__trigger--default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -111,11 +116,13 @@
     line-height: 0;
 }
 
-.d20tek-flyout-menu__trigger__button:hover {
+.d20tek-flyout-menu__trigger__button:hover,
+.d20tek-popover-menu__trigger--default:hover {
     background: var(--d20tek-menu-item-hover-bg);
 }
 
-.d20tek-flyout-menu__trigger__button:focus-visible {
+.d20tek-flyout-menu__trigger__button:focus-visible,
+.d20tek-popover-menu__trigger--default:focus-visible {
     outline: 2px solid var(--d20tek-menu-focus-ring);
     outline-offset: 2px;
 }
@@ -124,7 +131,8 @@
     background: var(--d20tek-menu-item-active-bg);
 }
 
-.d20tek-flyout-menu__trigger__button:disabled {
+.d20tek-flyout-menu__trigger__button:disabled,
+.d20tek-popover-menu__trigger--default:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -338,9 +346,25 @@
     background: var(--d20tek-menu-item-active-bg);
 }
 
-/* A panel is not modal: keep its backdrop clear even when an app (or Modal.css) styles ::backdrop globally. */
-.d20tek-popover-panel__panel::backdrop {
+/* A panel or menu is not modal: keep its backdrop clear even when an app (or Modal.css) styles ::backdrop globally. */
+.d20tek-popover-panel__panel::backdrop,
+.d20tek-popover-menu__popup::backdrop {
     background: transparent;
+}
+
+/*
+ * PopoverMenu: the popup keeps the FlyoutMenu popup look (.d20tek-flyout-menu__popup);
+ * these rules only reset the browser's default popover placement (centered with margin: auto, inset: 0).
+ */
+.d20tek-popover-menu__popup {
+    inset: auto;
+    margin: var(--d20tek-menu-offset, 6px);
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100vh - 1rem);
+}
+
+.d20tek-popover-menu:has(> .d20tek-popover-menu__popup:popover-open) .d20tek-popover-menu__trigger--default {
+    background: var(--d20tek-menu-item-active-bg);
 }
 
 /* Reset the browser's default popover styles (centered with margin: auto, inset: 0, border, padding). */
@@ -361,18 +385,38 @@
 }
 
 @supports (anchor-name: --a) {
-    .d20tek-popover-panel__panel {
+    .d20tek-popover-panel__panel,
+    .d20tek-popover-menu__popup {
         position-try-fallbacks: flip-block, flip-inline;
     }
 
-    .d20tek-popover-panel__panel--bottom-start { position-area: bottom span-right; }
-    .d20tek-popover-panel__panel--bottom-end { position-area: bottom span-left; }
-    .d20tek-popover-panel__panel--top-start { position-area: top span-right; }
-    .d20tek-popover-panel__panel--top-end { position-area: top span-left; }
-    .d20tek-popover-panel__panel--left-start { position-area: left span-bottom; }
-    .d20tek-popover-panel__panel--left-end { position-area: left span-top; }
-    .d20tek-popover-panel__panel--right-start { position-area: right span-bottom; }
-    .d20tek-popover-panel__panel--right-end { position-area: right span-top; }
+    .d20tek-popover-menu__popup--no-flip {
+        position-try-fallbacks: none;
+    }
+
+    .d20tek-popover-panel__panel--bottom-start, .d20tek-popover-menu__popup--bottom-start { position-area: bottom span-right; }
+    .d20tek-popover-panel__panel--bottom-end, .d20tek-popover-menu__popup--bottom-end { position-area: bottom span-left; }
+    .d20tek-popover-panel__panel--top-start, .d20tek-popover-menu__popup--top-start { position-area: top span-right; }
+    .d20tek-popover-panel__panel--top-end, .d20tek-popover-menu__popup--top-end { position-area: top span-left; }
+    .d20tek-popover-panel__panel--left-start, .d20tek-popover-menu__popup--left-start { position-area: left span-bottom; }
+    .d20tek-popover-panel__panel--left-end, .d20tek-popover-menu__popup--left-end { position-area: left span-top; }
+    .d20tek-popover-panel__panel--right-start, .d20tek-popover-menu__popup--right-start { position-area: right span-bottom; }
+    .d20tek-popover-panel__panel--right-end, .d20tek-popover-menu__popup--right-end { position-area: right span-top; }
+
+    /* Offset only on the placement side, so the popup stays flush with the anchor's aligned edge. */
+    .d20tek-popover-panel__panel--bottom-start, .d20tek-popover-menu__popup--bottom-start,
+    .d20tek-popover-panel__panel--bottom-end, .d20tek-popover-menu__popup--bottom-end,
+    .d20tek-popover-panel__panel--top-start, .d20tek-popover-menu__popup--top-start,
+    .d20tek-popover-panel__panel--top-end, .d20tek-popover-menu__popup--top-end {
+        margin: var(--d20tek-menu-offset, 6px) 0;
+    }
+
+    .d20tek-popover-panel__panel--left-start, .d20tek-popover-menu__popup--left-start,
+    .d20tek-popover-panel__panel--left-end, .d20tek-popover-menu__popup--left-end,
+    .d20tek-popover-panel__panel--right-start, .d20tek-popover-menu__popup--right-start,
+    .d20tek-popover-panel__panel--right-end, .d20tek-popover-menu__popup--right-end {
+        margin: 0 var(--d20tek-menu-offset, 6px);
+    }
 
     /* Directly below the anchor (the trigger, or the AnchorName element), at its width. */
     .d20tek-popover-panel__panel--full-width {
@@ -388,9 +432,10 @@
     }
 }
 
-/* Without anchor positioning: a fixed panel near the top right, or a full-viewport-width drawer. */
+/* Without anchor positioning: a fixed panel or menu near the top right, or a full-viewport-width drawer. */
 @supports not (anchor-name: --a) {
-    .d20tek-popover-panel__panel {
+    .d20tek-popover-panel__panel,
+    .d20tek-popover-menu__popup {
         top: var(--d20tek-popover-panel-top, 3.5rem);
         right: 0.5rem;
     }

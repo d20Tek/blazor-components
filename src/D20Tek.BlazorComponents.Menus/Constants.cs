@@ -15,6 +15,10 @@ internal static class Constants
     public const string CssPopoverPanelIconOpen = "d20tek-popover-panel__icon-open";
     public const string CssPopoverPanelIconClose = "d20tek-popover-panel__icon-close";
 
+    public const string CssPopoverMenu = "d20tek-popover-menu";
+    public const string CssPopoverMenuTrigger = "d20tek-popover-menu__trigger";
+    public const string CssPopoverMenuPopup = "d20tek-popover-menu__popup";
+
     public const string DefaultTriggerAriaLabel = "More actions";
     public const string DefaultPopoverPanelAriaLabel = "Menu";
     public const string DefaultGroupName = "__d20tek_default_menu_group__";
