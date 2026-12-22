@@ -12,7 +12,7 @@
 </p>
 
 <h3>Demo pages</h3>
-<p>Each component that supports static SSR gets a demo page here as it is added.</p>
+<p>A demo page for each component built or fixed for static SSR.</p>
 <ul>
     <li><a href="pager">Link Pager</a>: link-based paging with query string and route URLs, and page-size links.</li>
     <li><a href="popover-menu">Popover Menu</a>: Popover API link menus for row actions and an account menu, with
@@ -25,3 +25,11 @@
     <li><a href="switch-input">Switch Input</a>: switch-styled checkboxes in a posted form and a GET filter form.</li>
     <li><a href="tiles">Tiles</a>: <code>LinkTile</code> links with image, icon and initials media, including a broken image fallback.</li>
 </ul>
+
+<h3>Other components</h3>
+<p>These also work in static SSR without changes, so they have no demo page here: <code>Spinner</code>,
+   <code>ContentSpinner</code>, <code>MarkdownView</code>, <code>ResultValidator</code> (in a posted
+   <code>EditForm</code>), <code>ResultView</code> and <code>TogglePanel</code> (it opens and closes natively, but its
+   callbacks don't fire). The rest need an interactive render mode. The
+   <a href="https://github.com/d20Tek/blazor-components#static-ssr-support">README</a> has the full compatibility
+   table.</p>

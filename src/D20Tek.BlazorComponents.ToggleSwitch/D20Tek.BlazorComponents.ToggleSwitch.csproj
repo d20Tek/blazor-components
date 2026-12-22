@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Description>Blazor component for displaying toggle switch and checked interaction. This component allows you to easily place toggle switches throughout your user interface. It has a default layout and color scheme that can be customized for your application.</Description>
+    <Description>Blazor components for displaying toggle switches. ToggleSwitch allows you to easily place toggle switches throughout your user interface, and SwitchInput is a switch-styled native checkbox for forms in static server-side rendering. Both have a default layout and color scheme that can be customized for your application.</Description>
     <PackageTags>Blazor .NET Components WebAssembly Toggle ToggleSwitch</PackageTags>
   </PropertyGroup>
 

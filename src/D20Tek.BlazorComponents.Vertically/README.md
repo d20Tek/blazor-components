@@ -28,3 +28,7 @@ private async Task LoadPageAsync(PagedRequest request)
 ```
 
 Because the underlying `Pager` uses scoped (isolated) CSS, no consumer stylesheet `<link>` is required.
+
+`OffsetPager<T>` raises `OnPageQuery` from the pager's buttons, so it needs an interactive render mode.
+For static server-side rendering, use `LinkPager` from `D20Tek.BlazorComponents.Pager`: read the page
+and page size from the query string and build the `PagedRequest` from them.

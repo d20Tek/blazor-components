@@ -10,7 +10,9 @@ This package suite provides custom, reusable Blazor components. These components
 
 **Live demo:** [components.d20tek.com](https://components.d20tek.com)
 
-Supported components: Spinner, ContentSpinner, Timer, SpanTimer, CountdownTimer, Tile, LinkTile, ToggleSwitch, ModalDialog, ModalFormDialog, MessageBox, MarkdownView, TogglePanel, FlyoutMenu, ResultValidator, ResultAlert, ResultView, Toast, ResultToast, Pager, and OffsetPager.
+Supported components: Spinner, ContentSpinner, Timer, SpanTimer, CountdownTimer, Tile, LinkTile, ToggleSwitch, SwitchInput, ModalDialog, ModalFormDialog, MessageBox, StaticDialog, DialogTrigger, MarkdownView, TogglePanel, FlyoutMenu, PopoverMenu, PopoverPanel, ResultValidator, ResultAlert, ResultView, Toast, ResultToast, Pager, LinkPager, and OffsetPager.
+
+Many components also work in Blazor apps that use static server-side rendering (no interactive render mode). See [Static SSR support](#static-ssr-support) for which ones, and for the components built for it.
 
 Components ship grouped by package, so a single package can contain more than one component:
 
@@ -20,13 +22,13 @@ Components ship grouped by package, so a single package can contain more than on
 | `D20Tek.BlazorComponents.Timer` | Timer, SpanTimer, CountdownTimer |
 | `D20Tek.BlazorComponents.Tiles` | Tile, LinkTile (isolated CSS, no link needed) |
 | `D20Tek.BlazorComponents.Toast` | Toast (ToastProvider) |
-| `D20Tek.BlazorComponents.ToggleSwitch` | ToggleSwitch |
-| `D20Tek.BlazorComponents.Modal` | ModalDialog, ModalFormDialog, MessageBox |
+| `D20Tek.BlazorComponents.ToggleSwitch` | ToggleSwitch, SwitchInput |
+| `D20Tek.BlazorComponents.Modal` | ModalDialog, ModalFormDialog, MessageBox, StaticDialog, DialogTrigger (link `Modal.css`) |
 | `D20Tek.BlazorComponents.Markdown` | MarkdownView |
-| `D20Tek.BlazorComponents.Menus` | FlyoutMenu (link `Menu.css`) |
+| `D20Tek.BlazorComponents.Menus` | FlyoutMenu, PopoverMenu, PopoverPanel (link `Menu.css`) |
 | `D20Tek.BlazorComponents.TogglePanel` | TogglePanel |
 | `D20Tek.BlazorComponents.Functionally` | ResultValidator, ResultAlert, ResultView, ResultToast |
-| `D20Tek.BlazorComponents.Pager` | Pager |
+| `D20Tek.BlazorComponents.Pager` | Pager, LinkPager |
 | `D20Tek.BlazorComponents.Vertically` | OffsetPager |
 
 ### The "All" meta-package
@@ -37,25 +39,25 @@ references the full component suite (Functionally, Markdown, Menus, Modal, Pager
 ## Installation
 These libraries are in NuGet packages so they are easy to add to your project. To install these packages into your solution, you can use the Package Manager. In PM, please use the following commands:
 > Tip: omit the `-Version` argument to install the latest published version of any package.
-> The 1.11.22 examples below are for the next patch release and are not available on NuGet yet.
+> The 1.11.23 examples below are for the next patch release and are not available on NuGet yet.
 ```  
-PM > Install-Package D20Tek.BlazorComponents.Spinner -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Tiles -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Timer -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Toast -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.ToggleSwitch -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Modal -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Markdown -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Menus -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.TogglePanel -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Functionally -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Pager -Version 1.11.22
-PM > Install-Package D20Tek.BlazorComponents.Vertically -Version 1.11.22
+PM > Install-Package D20Tek.BlazorComponents.Spinner -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Tiles -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Timer -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Toast -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.ToggleSwitch -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Modal -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Markdown -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Menus -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.TogglePanel -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Functionally -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Pager -Version 1.11.23
+PM > Install-Package D20Tek.BlazorComponents.Vertically -Version 1.11.23
 ``` 
 
 Or install everything at once with the meta-package:
 ```  
-PM > Install-Package D20Tek.BlazorComponents.All -Version 1.11.22
+PM > Install-Package D20Tek.BlazorComponents.All -Version 1.11.23
 ```
 
 To install in the Visual Studio UI, go to the Tools menu > "Manage NuGet Packages". Then search for D20Tek.BlazorComponents.Spinner and install it from there.
@@ -92,7 +94,7 @@ Once you've installed the component NuGet package, you can start using it in you
 
 Some components require a one-time setup step in addition to the standard usage above.
 
-**ModalDialog / ModalFormDialog / MessageBox** - These components use a static CSS file that must be linked in your app's `wwwroot/index.html` (Blazor WASM) or `App.razor` / `_Host.cshtml` (Blazor Server) inside the `<head>` tag:
+**ModalDialog / ModalFormDialog / MessageBox / StaticDialog** - These components use a static CSS file that must be linked in your app's `wwwroot/index.html` (Blazor WASM) or `App.razor` / `_Host.cshtml` (Blazor Server) inside the `<head>` tag:
 ```html
 <link href="_content/D20Tek.BlazorComponents.Modal/Modal.css" rel="stylesheet" />
 ```
@@ -132,7 +134,7 @@ These defaults cover presentation chrome only (`Position`, `DefaultTimeout`, `Sh
 >
 > `OffsetPager<T>` (in `D20Tek.BlazorComponents.Vertically`) wraps `Pager` for the D20Tek.Vertically paging types. Bind its `Page` parameter to a `PageOf<T>` result and handle `OnPageQuery`, which raises a new `PagedRequest` (one-based `PageNumber` plus `PageSize`) whenever the user navigates or changes the page size.
 
-**FlyoutMenu** - The `FlyoutMenu` component (in `D20Tek.BlazorComponents.Menus`) portals its popup to `<body>` and builds its items in code, so it uses a static CSS file that must be linked inside the `<head>` tag:
+**FlyoutMenu / PopoverMenu / PopoverPanel** - The `FlyoutMenu` component (in `D20Tek.BlazorComponents.Menus`) portals its popup to `<body>` and builds its items in code, so it uses a static CSS file that must be linked inside the `<head>` tag. `PopoverMenu` and `PopoverPanel` use the same file:
 ```html
 <link href="_content/D20Tek.BlazorComponents.Menus/Menu.css" rel="stylesheet" />
 ```
@@ -152,6 +154,77 @@ For more detailed examples on how to use the D20Tek.BlazorComponents libraries, 
 
 * [Sample - D20Tek.FullSample.Wasm](samples/D20Tek.FullSample.Wasm)
 See this sample app running live at https://components.d20tek.com.
+* [Sample - D20Tek.FullSample.Ssr](samples/D20Tek.FullSample.Ssr)
+A Blazor Web App that uses static SSR only (no interactive render mode), with a demo page for each component built for static SSR.
+
+## Static SSR support
+Blazor Web Apps can render pages with static server-side rendering (SSR): the server renders HTML, `blazor.web.js` adds enhanced navigation and form handling, and there is no circuit or WebAssembly runtime. Components that rely on `@onclick`, JavaScript interop or timers don't respond in that mode, so some components have a sibling built for static SSR. The siblings live in the same packages and are named for what they do (`LinkPager`, `StaticDialog`), not for the render mode, because they also work in interactive render modes.
+
+### Compatibility
+| Component | Package | Static SSR | Notes |
+| --- | --- | --- | --- |
+| Spinner, ContentSpinner | Spinner | Yes | CSS animation only. |
+| Timer, SpanTimer, CountdownTimer | Timer | Interactive only | They update from a timer, so a static page shows the starting value and never changes. |
+| Tile | Tiles | Interactive only | A `<button>` that raises `Clicked`. Use `LinkTile`. |
+| LinkTile | Tiles | Yes, with limitations | Navigates with its `href`; `Clicked` doesn't fire. A failed image falls back to the initials avatar without `@onerror`. |
+| Toast | Toast | Interactive only | Toasts are shown by a service at run time. |
+| ToggleSwitch | ToggleSwitch | Interactive only | Use `SwitchInput`. |
+| SwitchInput | ToggleSwitch | Yes | Built for static SSR. |
+| ModalDialog, ModalFormDialog, MessageBox | Modal | Interactive only | Opened through JavaScript interop. Use `StaticDialog`. |
+| StaticDialog, DialogTrigger | Modal | Yes | Built for static SSR. |
+| MarkdownView | Markdown | Yes | Renders on the server. The code-block copy buttons need `markdown-copy.js`, as in interactive apps. |
+| TogglePanel | TogglePanel | Yes, with limitations | Opens and closes natively (it renders `<details>`), and `IsOpen` sets the starting state. `IsOpenChanged` and `OnToggle` don't fire. |
+| FlyoutMenu | Menus | Interactive only | Uses JavaScript interop and `@onclick`. Use `PopoverMenu`. |
+| PopoverMenu, PopoverPanel | Menus | Yes | Built for static SSR. |
+| ResultValidator | Functionally | Yes | Works in a posted `EditForm` (set `FormName`): call `HandleResult` from the submit handler, and the messages render with the response. |
+| ResultAlert | Functionally | Yes, with limitations | The close button is hidden, since it could never raise `OnDismiss`. `OnResultRendered`, `OnErrorsShown` and `OnSuccessShown` still fire. |
+| ResultView | Functionally | Yes | |
+| ResultToast | Functionally | Interactive only | Built on Toast. |
+| Pager | Pager | Interactive only | Raises `CurrentPageChanged` from buttons. Use `LinkPager`. |
+| LinkPager | Pager | Yes | Built for static SSR. |
+| OffsetPager | Vertically | Interactive only | Wraps `Pager`. Use `LinkPager` and build the `PagedRequest` from the query string. |
+
+### Components built for static SSR
+* **LinkPager** (`.Pager`): the same look as `Pager`, but every control is a link with the page in the query string (`?page=3`), so paging is a normal GET that enhanced navigation handles. Read the page with `[SupplyParameterFromQuery]`; use `HrefBuilder` for route-based URLs such as `/books/page/3`. See the [Pager README](src/D20Tek.BlazorComponents.Pager/README.md#using-with-static-ssr).
+* **StaticDialog and DialogTrigger** (`.Modal`): a native `<dialog>` with the `ModalDialog` styles. `DialogTrigger` opens it with an invoker command, so no script is needed. Set `FormName` to wrap the body in an enhanced POST form with an antiforgery token, and `OnSubmit` runs on the server when it posts. `OpenOnRender` reopens it after a failed post.
+  ```razor
+  <DialogTrigger DialogId="rename-dialog" class="btn btn-primary">Rename</DialogTrigger>
+
+  <StaticDialog Id="rename-dialog" Title="Rename project" FormName="rename-project" OnSubmit="HandleRename"
+                ShowCancelButton="true" SubmitButtonText="Save" OpenOnRender="@(_error is not null)">
+      <input name="Rename.Name" value="@Rename!.Name" class="form-control" />
+  </StaticDialog>
+  ```
+  Without `FormName` it is an informational dialog; add `LightDismiss="true"` to close it on a backdrop click, and `FooterContent` for footer links.
+* **SwitchInput** (`.ToggleSwitch`): a switch-styled native checkbox (`role="switch"`) that styles itself, so it doesn't need Bootstrap. It posts with a form or submits with a GET filter form. Browsers don't send unchecked checkboxes, so it also renders a hidden `false` value after the checkbox (`EmitHiddenFalse`, on by default); Blazor binds the first value, so a checked switch binds `true` and an unchecked one `false`.
+  ```razor
+  <form method="post" @formname="settings" data-enhance>
+      <AntiforgeryToken />
+      <SwitchInput Name="Settings.EmailUpdates" Checked="Settings!.EmailUpdates" Label="Email me updates" />
+      <button type="submit">Save</button>
+  </form>
+
+  <form method="get" data-enhance>
+      <SwitchInput Name="inStock" Checked="InStock" Label="In stock only" />
+      <button type="submit">Apply</button>
+  </form>
+  ```
+  Read the first with `[SupplyParameterFromForm(FormName = "settings")]` and the second with `[SupplyParameterFromQuery]`.
+* **PopoverMenu** (`.Menus`): a menu of links built on the browser's Popover API, with the same items and styles as `FlyoutMenu`. It takes links, headers and separators only, because an action callback can't run in static SSR. See the [Menus README](src/D20Tek.BlazorComponents.Menus/README.md#popovermenu).
+* **PopoverPanel** (`.Menus`): a Popover API disclosure for any content, such as site navigation and a search form collapsed behind a hamburger button on small screens. See the [Menus README](src/D20Tek.BlazorComponents.Menus/README.md#popoverpanel).
+
+### Optional scripts
+The Modal and Menus packages each ship a small optional script for static SSR apps. Every component works without them; they add fallbacks and keep open dialogs and popovers in step with enhanced navigation. They are plain external files (no inline script), so they work with a strict Content Security Policy. Include them once, after `blazor.web.js`:
+```html
+<script src="_framework/blazor.web.js"></script>
+<script src="_content/D20Tek.BlazorComponents.Modal/Modal.ssr.js"></script>
+<script src="_content/D20Tek.BlazorComponents.Menus/Menu.ssr.js"></script>
+```
+* `Modal.ssr.js` (StaticDialog): handles `DialogTrigger` and close buttons in browsers without invoker commands, and light dismiss in browsers without `<dialog closedby>`. It closes a dialog when a link inside it is clicked and after enhanced navigation, and reopens `OpenOnRender` dialogs as modals.
+* `Menu.ssr.js` (PopoverMenu, PopoverPanel): closes a popover when a link or form inside it starts navigation and after enhanced navigation, and adds menu keyboard support (arrow keys, Home/End, type-ahead, and Tab to close). Without it, Tab moves through the menu links.
+
+### Browser support
+The static SSR components use the native `<dialog>` element and the Popover API, which current versions of Chrome, Edge, Firefox and Safari support. Invoker commands (`commandfor`) and `<dialog closedby>` are newer; `Modal.ssr.js` covers browsers without them. Popovers are placed next to their trigger with CSS anchor positioning; where it isn't supported, they appear at a fixed position near the top right of the window.
 
 ## Feedback
 If you use these libraries and have any feedback, bugs, or suggestions, please file them in the Issues section of this repository.

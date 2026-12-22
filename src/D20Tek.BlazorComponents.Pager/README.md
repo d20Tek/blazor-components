@@ -49,3 +49,48 @@ theme-agnostic appearance):
 ```
 
 No dependency on internal class names or `!important` is required.
+
+## Using with static SSR
+
+`Pager` raises `CurrentPageChanged` from buttons, so it needs an interactive render mode. For static
+server-side rendering, use `LinkPager` from the same package. It renders the same controls and
+styles, but every control is a link with the target page in the query string, so paging is a normal
+GET request that enhanced navigation handles. It also works in interactive render modes.
+
+```razor
+@page "/products"
+
+<LinkPager CurrentPage="CurrentPage"
+           PageSize="CurrentPageSize"
+           TotalItems="totalItems"
+           PageSizeOptions="_pageSizes"
+           ShowFirstLast="true"
+           ShowDescription="true"
+           ShowPageSizeSelector="true" />
+
+@code {
+    private static readonly IReadOnlyList<int> _pageSizes = [10, 20, 50];
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    [SupplyParameterFromQuery(Name = "pageSize")]
+    public int? PageSizeValue { get; set; }
+
+    // Query values come from the URL, so check them before using them.
+    private int CurrentPage => Math.Max(1, Page ?? 1);
+
+    private int CurrentPageSize => PageSizeValue is int size && _pageSizes.Contains(size) ? size : _pageSizes[0];
+}
+```
+
+- Links keep the page's other query values. Page 1 leaves the page parameter out of the URL, and
+  link targets are clamped to the page range.
+- `PageParameterName` (default `"page"`) and `PageSizeParameterName` (default `"pageSize"`) set the
+  query keys.
+- `HrefBuilder` builds each URL from `(page, pageSize)` for route-based paging, for example
+  `HrefBuilder="@((page, _) => $"products/page/{page}")"`.
+- With `ShowPageSizeSelector`, the page sizes render as links; choosing one goes back to page 1.
+- Controls that aren't available (Previous on page 1) render as disabled links
+  (`aria-disabled="true"`, no `href`), and the current page has `aria-current="page"`.
+- There is no `CurrentPageChanged` callback; read the page from the URL instead.

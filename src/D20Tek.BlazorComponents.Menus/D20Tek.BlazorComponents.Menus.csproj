@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Description>A Blazor component for providing a self-positioning FlyoutMenu (popover) triggered from a kebab button or a custom trigger element, with collision-aware placement, data-driven or templated items, and full keyboard accessibility.</Description>
+    <Description>Blazor menu components: a self-positioning FlyoutMenu (popover) triggered from a kebab button or a custom trigger element, with collision-aware placement, data-driven or templated items, and full keyboard accessibility; plus PopoverMenu and PopoverPanel, built on the browser Popover API for static server-side rendering.</Description>
     <PackageTags>Blazor .NET Components; WebAssembly; menu; flyout; popover; kebab</PackageTags>
   </PropertyGroup>
 

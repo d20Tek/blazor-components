@@ -140,10 +140,10 @@ A popover disclosure that holds arbitrary content. It covers the common SSR head
 3. **Tests (bUnit):** for each fixed component, render with a non-interactive `RendererInfo` (bUnit `SetRendererInfo(new RendererInfo("Static", false))`) and assert no `blazor:onclick` handlers are emitted and the fallback markup is present. For new components, assert the href/query generation (`LinkPager`), hidden-false emission (`SwitchInput`), `commandfor`/`command`/`popovertarget` wiring and id uniqueness (`StaticDialog`, `PopoverMenu`, `PopoverPanel`), no menu roles on `PopoverPanel` content, `OpenIcon`/`CloseIcon` and `AnchorName` output on `PopoverPanel`, and on `StaticDialog`: `aria-labelledby` matching the title id, no `<form>` when `ShowSubmitButton`/`FormName` are unset, form/antiforgery output when set, `FooterContent` rendering, and `DialogTrigger` attribute pass-through.
 4. **Docs (SSR compatibility documented explicitly):**
    - Root README: a new "Static SSR support" section with a compatibility table covering **every** component and whether it works under static SSR (Yes / Yes, with limitations / Interactive only). Each limitation gets a note, e.g. `ResultAlert` hides its close button, and `Tile` needs interactivity, so SSR apps should use `LinkTile`. Also update the package table with the new components.
-   - Per-package READMEs: a "Using with static SSR" section for each affected component.
+   - Per-package READMEs: a "Using with static SSR" section for each affected component. Done in the Pager and Menus READMEs (plus a note in Vertically). Modal, ToggleSwitch, Tiles and Functionally have no package README (every package ships the root README), so their SSR usage lives in the root README's "Static SSR support" section (decision).
    - The optional `Modal.ssr.js` / `Menu.ssr.js` scripts: what they do and how to include them.
    - CHANGELOG / ReleaseNotes entries.
-   - The SSR sample app's home page lists the same SSR-compatible components and links to each demo page, so the docs and the sample stay in sync.
+   - The SSR sample app's home page lists the same SSR-compatible components and links to each demo page, so the docs and the sample stay in sync. The rows for components without a demo page (Spinner, MarkdownView, TogglePanel, ResultView, ResultValidator, Timer) were verified in a throwaway static SSR app over CDP, not assumed.
 5. **Live demo:** decide whether the SSR sample also deploys alongside `components.d20tek.com` (out of scope for this branch unless requested).
 
 ## Suggested Order
