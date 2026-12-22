@@ -127,6 +127,13 @@ html[data-theme="dark"] .top-row {
     border-color: #333842;
 }
 
+/* Bootstrap's .table forces its own text color via --bs-table-color, which stays dark in dark mode. */
+[data-theme="dark"] .table {
+    --bs-table-color: #e6e6e6;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #333842;
+}
+
 [data-theme="dark"] .demo-surface {
     border-color: #333842;
     background-color: #1f2228;

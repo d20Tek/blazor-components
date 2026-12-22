@@ -41,12 +41,12 @@ Renders the same visual structure as `Pager`, but every control is an `<a href>`
 | `TotalItems` / `PageSize` | `int` | (as `Pager`) | Same semantics as `Pager`. |
 | `PageParameterName` | `string` | `"page"` | Query key written to hrefs. |
 | `PageSizeParameterName` | `string` | `"pageSize"` | Query key for the page-size selector. |
-| `HrefBuilder` | `Func<int, string>?` | `null` | Override for custom routes (e.g. `/books/page/3`). When null, uses `NavigationManager.GetUriWithQueryParameter`. |
+| `HrefBuilder` | `Func<int, int, string>?` | `null` | Builds the href from (page, pageSize) for custom routes (e.g. `/books/page/3`). When null, uses `NavigationManager.GetUriWithQueryParameters`, keeping other query values; page 1 omits the page parameter. |
 | `ShowNumbers`, `ShowFirstLast`, `ShowDescription`, `DisableResponsive`, labels | | (as `Pager`) | Parity with `Pager`. |
-| `ShowPageSizeSelector` | `bool` | `false` | Renders a `<form method="get">` with a `<select name="@PageSizeParameterName">` and a submit button (no `@onchange`). Preserves other query values as hidden inputs. |
+| `ShowPageSizeSelector` | `bool` | `false` | Renders the page sizes as links (`pager__page-size-option`, active one marked with `aria-current`). Each sets the page size and returns to page 1. Links were chosen over a GET form because a form needs script (or a separate submit button) to apply a selection, and inline script conflicts with a strict Content Security Policy. |
 
-- Disabled prev/next render as `<span aria-disabled="true">` (anchors cannot be disabled); the current page gets `aria-current="page"`.
-- Reuse `PageWindow`/`PageListHelper` unchanged. Extract shared markup only if the duplication becomes significant. Reuse `Pager.razor.css` class names so theming tokens apply.
+- Unavailable controls (e.g. Previous on page 1) render as `<a role="link" aria-disabled="true">` with no href (links can't be disabled); the current page gets `aria-current="page"`. Link targets are clamped to the page range, as `Pager.GoToPageAsync` clamps.
+- **Shared implementation (TileBase/TileFrame pattern):** the shared parameters, range validation, `TotalPages`, `Window` and CSS classes live in `PagerBase` (derivable only within the assembly). `PagerFrame.razor` renders the markup for both components, buttons for `Pager` and links for `LinkPager`, and owns the scoped stylesheet (`Pager.razor.css` renamed to `PagerFrame.razor.css`, plus link/`aria-disabled`/page-size-option rules). `Pager` keeps its public API and markup.
 - No `CurrentPageChanged` callback (there is nothing to call in SSR). This is documented as the key difference from `Pager`.
 
 ### 2. LinkTile (fix, `.Tiles`)
