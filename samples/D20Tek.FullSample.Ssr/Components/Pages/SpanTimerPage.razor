@@ -1,0 +1,144 @@
+@page "/span-timer"
+@inject NavigationManager Navigation
+
+<PageTitle>Span Timer</PageTitle>
+
+<h3>SpanTimer Component</h3>
+<p>A SpanTimer shows the remaining time as a visual stopwatch. It has a radial display time with warnings as time runs low.
+   When the duration is reached, it shows an expiration message instead.</p>
+<p>In static SSR the server renders each timer at its starting value, and the optional <code>Timer.ssr.js</code> script
+   (included in this app) ticks it in the browser. At zero the script shows the expiration message and raises a
+   <code>d20tek:timer-expired</code> DOM event in place of the <code>TimerExpired</code> callback. The parameters form is a
+   GET form: <strong>Apply</strong> renders the page again, which restarts the timer.</p>
+<div class="d-flex align-items-center component-container">
+    <div class="p-2 interactivity-card">
+        <h5>Parameters</h5>
+        <form method="get" action="span-timer" data-enhance>
+            <RadialTimerParameters Duration="CurrentDuration" ExpirationMessage="@CurrentExpiration"
+                                   WarningThreshold="CurrentWarning" AlertThreshold="CurrentAlert"
+                                   RemainingColor="@CurrentRemainingColor" WarningColor="@CurrentWarningColor"
+                                   AlertColor="@CurrentAlertColor" ElapsedColor="@CurrentElapsedColor"
+                                   Size="CurrentSize" IsVisible="CurrentVisibility" />
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Apply</button>
+        </form>
+    </div>
+    <div class="p-2 flex-grow-1 justify-content-center" style="text-align: center" id="options-demo">
+        <SpanTimer style="margin: auto"
+                   TimerDurationSpan="TimeSpan.FromSeconds(CurrentDuration)"
+                   ExpirationMessage="@CurrentExpiration"
+                   WarningThreshold="CurrentWarning"
+                   AlertThreshold="CurrentAlert"
+                   RemainingTimeColor="@CurrentRemainingColor"
+                   ElapsedTimeColor="@CurrentElapsedColor"
+                   WarningTimeColor="@CurrentWarningColor"
+                   AlertTimeColor="@CurrentAlertColor"
+                   Size="CurrentSize"
+                   IsVisible="CurrentVisibility" />
+    </div>
+</div>
+<hr />
+
+<h4>Default SpanTimer</h4>
+<p>This is a timer with TimeSpan with the default properties and styles.</p>
+<pre><code>&lt;SpanTimer /&gt;</code></pre>
+<SpanTimer />
+<hr />
+
+<h4>SpanTimer Visibility</h4>
+<p>This timer shows how to change the IsVisible property to show and hide the timer. In static SSR the toggle is a link
+   that flips the <code>timerVisible</code> query parameter.</p>
+<pre><code>&lt;SpanTimer IsVisible=@@TimerVisible /&gt;</code></pre>
+<div class="row">
+    <div class="col">
+        <a id="toggle-visibility" class="btn btn-outline-secondary" href="@ToggleVisibilityHref">
+            Toggle Visibility
+        </a>
+    </div>
+    <div class="col" id="visibility-demo">
+        <SpanTimer IsVisible="CurrentTimerVisible" />
+    </div>
+</div>
+<hr />
+
+<h4>SpanTimer Colors</h4>
+<p>Here's how you customize the timer's colors.</p>
+<pre><code>&lt;SpanTimer RemainingTimeColor="darkgray" WarningTimeColor="pink" AlertTimeColor="purple" ElapsedTimeColor="lightgreen" /&gt;</code></pre>
+<SpanTimer RemainingTimeColor="darkgray" WarningTimeColor="pink" AlertTimeColor="purple" ElapsedTimeColor="lightgreen" />
+<hr />
+
+<h4>SpanTimer Intervals</h4>
+<p>Here's how you customize the timer's different intervals for duration and color changes.</p>
+<pre><code>&lt;SpanTimer TimerDurationSpan=@@(new TimeSpan(0, 0, 60)) WarningThreshold=30 AlertThreshold=15 /&gt;</code></pre>
+<SpanTimer TimerDurationSpan="new TimeSpan(0, 0, 60)" WarningThreshold=30 AlertThreshold=15 />
+<hr />
+
+<h4>SpanTimer with Hours</h4>
+<p>Here's how you customize the timer to show hours value.</p>
+<pre><code>&lt;SpanTimer TimerDurationSpan=@@(new TimeSpan(1, 10, 30)) WarningThreshold=1800 AlertThreshold=900 /&gt;</code></pre>
+<SpanTimer id="hours-timer" TimerDurationSpan="new TimeSpan(1, 10, 30)" WarningThreshold=1800 AlertThreshold=900 />
+<hr />
+
+<h4>SpanTimer Expiration Message</h4>
+<p>Here's how you customize the timer's expiration message.</p>
+<pre><code>&lt;SpanTimer TimerDurationSpan=@@(new TimeSpan(0, 0, 10)) WarningThreshold=5 AlertThreshold=3 ExpirationMessage="Done!" /&gt;</code></pre>
+<SpanTimer id="expiring-timer" TimerDurationSpan="new TimeSpan(0, 0, 10)" WarningThreshold=5 AlertThreshold=3 ExpirationMessage="Done!" />
+<hr />
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? Duration { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Expiration { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Warning { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Alert { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? RemainingColor { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? WarningColor { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? AlertColor { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? ElapsedColor { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public string? SizeValue { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Visible { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? TimerVisible { get; set; }
+
+    private int CurrentDuration => RadialTimerParameters.ValidDuration(Duration);
+
+    private string CurrentExpiration => string.IsNullOrWhiteSpace(Expiration) ? "Done!" : Expiration;
+
+    private int CurrentWarning => RadialTimerParameters.ValidThreshold(Warning, 15);
+
+    private int CurrentAlert => RadialTimerParameters.ValidThreshold(Alert, 8);
+
+    private string CurrentRemainingColor => string.IsNullOrWhiteSpace(RemainingColor) ? "green" : RemainingColor;
+
+    private string CurrentWarningColor => string.IsNullOrWhiteSpace(WarningColor) ? "orange" : WarningColor;
+
+    private string CurrentAlertColor => string.IsNullOrWhiteSpace(AlertColor) ? "red" : AlertColor;
+
+    private string CurrentElapsedColor => string.IsNullOrWhiteSpace(ElapsedColor) ? "gray" : ElapsedColor;
+
+    private Size CurrentSize => SampleOptions.ParseEnum(SizeValue, Size.Medium);
+
+    private bool CurrentVisibility => Visible ?? true;
+
+    private bool CurrentTimerVisible => TimerVisible ?? true;
+
+    private string ToggleVisibilityHref => Navigation.GetUriWithQueryParameter("timerVisible", !CurrentTimerVisible);
+}

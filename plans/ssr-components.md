@@ -157,6 +157,7 @@ A popover disclosure that holds arbitrary content. It covers the common SSR head
 8. Docs, README table, changelog, release notes.
 9. SSR sample completeness: a page for every component that supports static SSR, modeled on the Wasm sample, and a tile-based home page (see below).
 10. `OffsetLinkPager<T>` in `.Vertically`: a static SSR sibling of `OffsetPager<T>` (see below).
+11. Static SSR timers: `Timer`, `SpanTimer` and `CountdownTimer` render correctly without interactivity and tick with an optional `Timer.ssr.js` (see below).
 
 ### Step 9: SSR sample pages and home page
 Every component marked "Yes" or "Yes, with limitations" in the README compatibility table gets a page in `samples/D20Tek.FullSample.Ssr`, so the sample shows the whole SSR story, not only the new components.
@@ -195,6 +196,29 @@ Every component marked "Yes" or "Yes, with limitations" in the README compatibil
 - **Sample:** the SSR sample references `.Vertically` and gets an `/offset-link-pager` page (a `PageOf<T>` built from an in-memory list, query-string paging, a page-size selector), plus a home page tile and a nav link.
 - **Verification:** headless Chrome over CDP: paging and page-size links navigate with enhanced navigation, the list and pager agree on the page, and out-of-range query values are clamped.
 - **Done:** `OffsetLinkPager<T>` and the shared internal `OffsetPageMetrics` helper (`OffsetPager<T>`'s 12 tests pass unchanged); 100% line and branch coverage on all three classes. Labels such as `PreviousLabel` reach `LinkPager` through the attribute splat, as they reach `Pager` today. The sample page pages 137 items with a `PagedRequest` built from the query; `?page=999` shows an empty list with links clamped to page 14, and invalid values fall back to page 1 and the first page size.
+
+### Step 11: Static SSR timers (fix, `.Timer`)
+Today the timers tick from a server-side `System.Threading.Timer` and re-render, which needs a circuit. Under static SSR they render once and freeze: `Timer` and `SpanTimer` show their full duration, and `CountdownTimer` shows `"..."` because its display is only set on the first tick. Their markup is already static HTML (an SVG ring plus a label), so this is a fix in place, like `LinkTile` and `ResultAlert`, not a new sibling: the same components work in every render mode.
+
+- **Server side (`TimerBase`):** start the `System.Threading.Timer` only when `IsInteractive`. Without interactivity there is nothing to re-render, and the timer would only run until the request ends. Interactive behavior is unchanged.
+- **Correct first render:** `CountdownTimer` computes its display during initialization instead of waiting for the first tick, so a static page shows the real remaining time (this also removes the one-second `"..."` in interactive apps). The display text moves into a `<span class="base-timer__display">` so a script can update it without touching the label.
+- **Data attributes (static render only):** the root `role="timer"` element gets the values a script needs:
+  - `Timer`/`SpanTimer`: `data-d20tek-timer="radial"`, `data-remaining`, `data-duration`, `data-warning`, `data-alert`, the three path colors, and `data-expiration-message`.
+  - `CountdownTimer`: `data-d20tek-timer="countdown"`, `data-remaining-ms` (milliseconds to `CountdownTarget` at render time), and `data-expiration-message`. Counting from the server's remaining time, not the absolute target, keeps a wrong client clock from skewing it.
+  - Interactive renders omit them, so a prerendered timer stops being script-driven once Blazor takes over.
+- **`wwwroot/Timer.ssr.js`** (optional classic script, include once after `blazor.web.js`, like the Modal and Menus scripts): one shared interval ticks every element with `data-d20tek-timer`. It ports the label formats (`m:ss`, `h:mm:ss`, `dD h:mm:ss`), the ring's dash-array fraction and the warning/alert colors from the C# helpers, measures elapsed time with `performance.now()` so throttled background tabs catch up, picks up new timers after `enhancedload`, and stops driving an element that lost its data attribute or left the DOM. At zero it shows the expiration message and dispatches a bubbling `d20tek:timer-expired` DOM event, the static stand-in for `TimerExpired`.
+- **Without the script:** each timer shows the correct value for the moment the page was rendered.
+- **Limitations (documented):** `TimerExpired` doesn't fire and `ResetTimer()` has no effect under static SSR; a duration timer starts counting when the page loads.
+- **Tests (bUnit, 100% line and branch on changed code):** static renderer: data attributes present and correct, no server timer started, `CountdownTimer` shows the real remaining time; interactive renderer: no data attributes, ticking and `TimerExpired` unchanged (existing tests). C# formatting stays the source of truth; the script's formats are checked against it in the browser verification.
+- **Docs:** README compatibility rows become "Yes, with limitations"; the optional scripts section gains `Timer.ssr.js`; the v1.11.23 release notes and the Timer package description.
+- **Sample:** `/timer`, `/span-timer` and `/countdown-timer` pages in the SSR sample, modeled on the Wasm pages (their parameter panels become GET forms, and reset buttons become links that reload the page), plus home tiles and nav links; `App.razor` includes `Timer.ssr.js`.
+- **Verification:** headless Chrome over CDP: labels and rings tick each second and match the C# formats, colors change at the thresholds, the expiration message and `d20tek:timer-expired` event appear at zero, a countdown with hours and days formats correctly, timers on a page reached by enhanced navigation tick, and with the script blocked each timer shows its correct static value.
+- **Done:**
+  - `TimerBase` gained `ElementAttributes` (the splat for the root element: `RemainingAttributes`, plus `ScriptAttributes` when static) and a virtual `ScriptAttributes` (empty by default, so third-party `TimerBase` subclasses are unaffected). `RadialTimer` and `CountdownTimer` override it.
+  - The existing timer tests now mark their bUnit contexts interactive (`UseInteractiveRenderer()`): bUnit throws when a component reads `RendererInfo` and no renderer info was set. The `CountdownTimer` markup tests expect the `base-timer__display` span and the real remaining time instead of `...`. New `TimerStaticRenderTests` cover the static path, including a tick to zero without a server timer and a `TimerBase` subclass without script attributes.
+  - Coverage: 100% line and branch on the changed code; the only gaps left in `TimerBase` are two existing `Dispose` branches (`Dispose(false)` and a repeated dispose).
+  - Browser parity check: right after load, the script's first tick reproduces exactly the label, dash array and color the server rendered for all 19 radial timers and every countdown on the sample pages.
+  - Behavior note: because `CountdownTimer` now formats its display during initialization, an empty `ExpirationMessage` throws during the first render instead of on the first tick (the formatter already rejected it).
 
 ## Decisions
 - `SwitchInput` supports both usage modes: posted form and GET filter form.

@@ -1,4 +1,6 @@
-﻿namespace D20Tek.BlazorComponents;
+﻿using System.Globalization;
+
+namespace D20Tek.BlazorComponents;
 
 public abstract class RadialTimer : TimerBase
 {
@@ -56,6 +58,19 @@ public abstract class RadialTimer : TimerBase
 
     [Parameter]
     public string ElapsedTimeColor { get; set; } = "gray";
+
+    protected override IReadOnlyDictionary<string, object> ScriptAttributes => new Dictionary<string, object>
+    {
+        ["data-d20tek-timer"] = "radial",
+        ["data-remaining"] = TimeRemaining.ToString(CultureInfo.InvariantCulture),
+        ["data-duration"] = TimerDuration.ToString(CultureInfo.InvariantCulture),
+        ["data-warning"] = WarningThreshold.ToString(CultureInfo.InvariantCulture),
+        ["data-alert"] = AlertThreshold.ToString(CultureInfo.InvariantCulture),
+        ["data-remaining-color"] = RemainingTimeColor,
+        ["data-warning-color"] = WarningTimeColor,
+        ["data-alert-color"] = AlertTimeColor,
+        ["data-expiration-message"] = ExpirationMessage,
+    };
 
     protected override void OnInitialized()
     {

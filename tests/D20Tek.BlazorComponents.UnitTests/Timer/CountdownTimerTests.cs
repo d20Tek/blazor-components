@@ -8,7 +8,7 @@ public class CountdownTimerTests
     public void DefaultRender()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<CountdownTimer>();
@@ -16,7 +16,7 @@ public class CountdownTimerTests
         // assert
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer"">
-  ...
+  <span class=""base-timer__display"">23:59:59</span>
 </div>
 ";
 
@@ -27,7 +27,7 @@ public class CountdownTimerTests
     public void Render_WithCountdownTarget()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var time = DateTimeOffset.Now.AddHours(1);
 
         // act
@@ -38,7 +38,7 @@ public class CountdownTimerTests
         // assert
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer"">
-  ...
+  <span class=""base-timer__display"">0:59:59</span>
 </div>
 ";
 
@@ -51,7 +51,7 @@ public class CountdownTimerTests
     public void Render_WithLabelText()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var time = DateTimeOffset.Now.AddHours(1);
 
         // act
@@ -61,7 +61,7 @@ public class CountdownTimerTests
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer"">
   <label class=""base-timer-label"">My timer:&nbsp;</label>
-  ...
+  <span class=""base-timer__display"">23:59:59</span>
 </div>
 ";
 
@@ -72,7 +72,7 @@ public class CountdownTimerTests
     public void Render_WithSizeSmall()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var time = DateTimeOffset.Now.AddHours(1);
 
         // act
@@ -81,7 +81,7 @@ public class CountdownTimerTests
         // assert
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer base-timer-sm"">
-  ...
+  <span class=""base-timer__display"">23:59:59</span>
 </div>
 ";
 
@@ -92,7 +92,7 @@ public class CountdownTimerTests
     public void Render_WithSizeMedium()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var time = DateTimeOffset.Now.AddHours(1);
 
         // act
@@ -101,7 +101,7 @@ public class CountdownTimerTests
         // assert
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer base-timer-md"">
-  ...
+  <span class=""base-timer__display"">23:59:59</span>
 </div>
 ";
 
@@ -112,7 +112,7 @@ public class CountdownTimerTests
     public void Render_WithSizeLarge()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var time = DateTimeOffset.Now.AddHours(1);
 
         // act
@@ -121,7 +121,7 @@ public class CountdownTimerTests
         // assert
         var expectedHtml = @$"
 <div role=""timer"" class=""base-timer base-timer-lg"">
-  ...
+  <span class=""base-timer__display"">23:59:59</span>
 </div>
 ";
 
@@ -132,7 +132,7 @@ public class CountdownTimerTests
     public void OnTimerChanged()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<CountdownTimer>(parameters =>
             parameters.Add(p => p.CountdownTarget, DateTimeOffset.Now.AddSeconds(10)));
 

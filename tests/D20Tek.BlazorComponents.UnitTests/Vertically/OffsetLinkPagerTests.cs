@@ -12,6 +12,7 @@ public sealed class OffsetLinkPagerTests : BunitContext
         return PageOf<string>.Create(items, request, totalCount);
     }
 
+    [ExcludeFromCodeCoverage]
     private IRenderedComponent<OffsetLinkPager<string>> RenderPager(
         PageOf<string>? page, Action<ComponentParameterCollectionBuilder<OffsetLinkPager<string>>>? configure = null) =>
         Render<OffsetLinkPager<string>>(parameters =>

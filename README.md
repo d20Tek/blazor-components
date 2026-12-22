@@ -164,7 +164,7 @@ Blazor Web Apps can render pages with static server-side rendering (SSR): the se
 | Component | Package | Static SSR | Notes |
 | --- | --- | --- | --- |
 | Spinner, ContentSpinner | Spinner | Yes | CSS animation only. |
-| Timer, SpanTimer, CountdownTimer | Timer | Interactive only | They update from a timer, so a static page shows the starting value and never changes. |
+| Timer, SpanTimer, CountdownTimer | Timer | Yes, with limitations | The server renders the correct value; the optional `Timer.ssr.js` makes them tick (see [Optional scripts](#optional-scripts)). `TimerExpired` doesn't fire (the script raises a `d20tek:timer-expired` DOM event instead), `ResetTimer()` has no effect, and a duration timer starts when the page loads. |
 | Tile | Tiles | Interactive only | A `<button>` that raises `Clicked`. Use `LinkTile`. |
 | LinkTile | Tiles | Yes, with limitations | Navigates with its `href`; `Clicked` doesn't fire. A failed image falls back to the initials avatar without `@onerror`. |
 | Toast | Toast | Interactive only | Toasts are shown by a service at run time. |
@@ -232,14 +232,16 @@ Blazor Web Apps can render pages with static server-side rendering (SSR): the se
 * **PopoverPanel** (`.Menus`): a Popover API disclosure for any content, such as site navigation and a search form collapsed behind a hamburger button on small screens. See the [Menus README](src/D20Tek.BlazorComponents.Menus/README.md#popoverpanel).
 
 ### Optional scripts
-The Modal and Menus packages each ship a small optional script for static SSR apps. Every component works without them; they add fallbacks and keep open dialogs and popovers in step with enhanced navigation. They are plain external files (no inline script), so they work with a strict Content Security Policy. Include them once, after `blazor.web.js`:
+The Modal, Menus and Timer packages each ship a small optional script for static SSR apps. Every component works without them; they add fallbacks, keep open dialogs and popovers in step with enhanced navigation, and make timers tick. They are plain external files (no inline script), so they work with a strict Content Security Policy. Include the ones you need once, after `blazor.web.js`:
 ```html
 <script src="_framework/blazor.web.js"></script>
 <script src="_content/D20Tek.BlazorComponents.Modal/Modal.ssr.js"></script>
 <script src="_content/D20Tek.BlazorComponents.Menus/Menu.ssr.js"></script>
+<script src="_content/D20Tek.BlazorComponents.Timer/Timer.ssr.js"></script>
 ```
 * `Modal.ssr.js` (StaticDialog): handles `DialogTrigger` and close buttons in browsers without invoker commands, and light dismiss in browsers without `<dialog closedby>`. It closes a dialog when a link inside it is clicked and after enhanced navigation, and reopens `OpenOnRender` dialogs as modals.
 * `Menu.ssr.js` (PopoverMenu, PopoverPanel): closes a popover when a link or form inside it starts navigation and after enhanced navigation, and adds menu keyboard support (arrow keys, Home/End, type-ahead, and Tab to close). Without it, Tab moves through the menu links.
+* `Timer.ssr.js` (Timer, SpanTimer, CountdownTimer): ticks the timers in the browser, using the same formats, ring and threshold colors as the components. At zero it shows the expiration message and dispatches a bubbling `d20tek:timer-expired` DOM event, the static stand-in for `TimerExpired`; listen for it from your own script with `document.addEventListener("d20tek:timer-expired", e => ...)`. A countdown counts from the remaining time the server computed, so a wrong clock on the visitor's machine doesn't skew it. Without the script, each timer shows the correct value for the moment the page was rendered.
 
 ### Browser support
 The static SSR components use the native `<dialog>` element and the Popover API, which current versions of Chrome, Edge, Firefox and Safari support. Invoker commands (`commandfor`) and `<dialog closedby>` are newer; `Modal.ssr.js` covers browsers without them. Popovers are placed next to their trigger with CSS anchor positioning; where it isn't supported, they appear at a fixed position near the top right of the window.
