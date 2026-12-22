@@ -15,10 +15,10 @@
    footer closes the dialog before enhanced navigation.</p>
 <DialogTrigger DialogId="info-dialog" class="btn btn-outline-primary btn-sm">Show help</DialogTrigger>
 
-<StaticDialog Id="info-dialog" Title="Using the shelf" Summary="A quick guide to this page." LightDismiss="true">
+<StaticDialog Id="info-dialog" Title="Using this page" Summary="A quick guide to this page." LightDismiss="true">
     <ChildContent>
-        <p>Books on a shelf are listed in the order you added them. Use the pager below the list to move between pages,
-           and the switches above it to filter by format.</p>
+        <p>Items are listed in the order they were added. Use the pager below the list to move between pages,
+           and the switches above it to filter the results.</p>
         <p>Press <kbd>Esc</kbd>, click outside the dialog, or use the close button to dismiss it.</p>
     </ChildContent>
     <FooterContent>
@@ -30,18 +30,18 @@
 <p>Setting <code>FormName</code> wraps the dialog's body and footer in an enhanced POST form with an antiforgery token.
    <code>OnSubmit</code> runs on the server when the form posts. An empty name fails validation, and the page renders
    the dialog again with <code>OpenOnRender</code> so it reopens with the error.</p>
-<DialogTrigger DialogId="rename-dialog" class="btn btn-primary btn-sm">Rename shelf</DialogTrigger>
+<DialogTrigger DialogId="rename-dialog" class="btn btn-primary btn-sm">Rename project</DialogTrigger>
 
-<p class="mt-2">Shelf name: <strong>@_shelfName</strong></p>
+<p class="mt-2">Project name: <strong>@_projectName</strong></p>
 
-<StaticDialog Id="rename-dialog" Title="Rename shelf" FormName="rename-shelf" OnSubmit="HandleRename"
+<StaticDialog Id="rename-dialog" Title="Rename project" FormName="rename-project" OnSubmit="HandleRename"
               ShowCancelButton="true" SubmitButtonText="Save" OpenOnRender="@(_renameError is not null)" Size="Size.Small">
-    <label for="shelf-name" class="form-label">Shelf name</label>
-    <input id="shelf-name" name="Rename.Name" value="@Rename!.Name" class="form-control @(_renameError is null ? "" : "is-invalid")"
-           aria-describedby="@(_renameError is null ? null : "shelf-name-error")" />
+    <label for="project-name" class="form-label">Project name</label>
+    <input id="project-name" name="Rename.Name" value="@Rename!.Name" class="form-control @(_renameError is null ? "" : "is-invalid")"
+           aria-describedby="@(_renameError is null ? null : "project-name-error")" />
     @if (_renameError is not null)
     {
-        <div id="shelf-name-error" class="invalid-feedback">@_renameError</div>
+        <div id="project-name-error" class="invalid-feedback">@_renameError</div>
     }
 </StaticDialog>
 
@@ -62,10 +62,10 @@
 </StaticDialog>
 
 @code {
-    private string _shelfName = "My bookshelf";
+    private string _projectName = "My project";
     private string? _renameError;
 
-    [SupplyParameterFromForm(FormName = "rename-shelf")]
+    [SupplyParameterFromForm(FormName = "rename-project")]
     public RenameModel? Rename { get; set; }
 
     protected override void OnInitialized() => Rename ??= new();
@@ -75,11 +75,11 @@
         var name = Rename!.Name?.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            _renameError = "Enter a name for the shelf.";
+            _renameError = "Enter a name for the project.";
             return;
         }
 
-        _shelfName = name;
+        _projectName = name;
         Rename.Name = null;
     }
 

@@ -164,3 +164,9 @@ html[data-theme="dark"] .top-row {
     --modal-btn-submit-hover-bg: #2563eb;
     --modal-btn-submit-active-bg: #1d4ed8;
 }
+
+/* PopoverPanel demo: the mock site header on the Popover Panel page. */
+html[data-theme="dark"] .demo-site-header {
+    border-color: #333842;
+    background-color: #1f2228;
+}

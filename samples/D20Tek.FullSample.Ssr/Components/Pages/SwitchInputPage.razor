@@ -16,7 +16,7 @@
     <AntiforgeryToken />
     <div class="d-flex flex-column gap-2 mb-3">
         <SwitchInput Name="Settings.EmailUpdates" Checked="Settings!.EmailUpdates" Label="Email me product updates" />
-        <SwitchInput Name="Settings.ShowCovers" Checked="Settings!.ShowCovers" Label="Show book covers" />
+        <SwitchInput Name="Settings.ShowImages" Checked="Settings!.ShowImages" Label="Show images" />
         <SwitchInput Name="Settings.Newsletter" Checked="Settings!.Newsletter" Label="Subscribe to the newsletter"
                      AriaDescribedBy="newsletter-help" ToggleColor="darkgreen" />
         <small id="newsletter-help" class="text-muted">A monthly email. Uses a custom on color.</small>
@@ -24,8 +24,8 @@
     <button type="submit" class="btn btn-primary btn-sm">Save settings</button>
 </form>
 
-<p>Bound values: email updates <strong>@Settings!.EmailUpdates</strong>, show covers
-   <strong>@Settings.ShowCovers</strong>, newsletter <strong>@Settings.Newsletter</strong>.</p>
+<p>Bound values: email updates <strong>@Settings!.EmailUpdates</strong>, show images
+   <strong>@Settings.ShowImages</strong>, newsletter <strong>@Settings.Newsletter</strong>.</p>
 
 <h5 class="mt-4">GET filter form</h5>
 <p>The switches submit as query parameters, read back with <code>[SupplyParameterFromQuery]</code>.</p>
@@ -33,15 +33,15 @@
 <form method="get" data-enhance class="demo-surface mb-3">
     <div class="d-flex flex-wrap gap-4 mb-3">
         <SwitchInput Name="inStock" Checked="InStock" Label="In stock only" />
-        <SwitchInput Name="hardcover" Checked="Hardcover" Label="Hardcover only" />
+        <SwitchInput Name="featured" Checked="Featured" Label="Featured only" />
     </div>
     <button type="submit" class="btn btn-outline-primary btn-sm">Apply filters</button>
 </form>
 
 <ul>
-    @foreach (var book in FilteredBooks)
+    @foreach (var product in FilteredProducts)
     {
-        <li>@book.Title (@(book.Hardcover ? "hardcover" : "paperback"), @(book.InStock ? "in stock" : "out of stock"))</li>
+        <li>@product.Name (@(product.Featured ? "featured" : "standard"), @(product.InStock ? "in stock" : "out of stock"))</li>
     }
 </ul>
 
@@ -55,12 +55,12 @@
 </div>
 
 @code {
-    private static readonly IReadOnlyList<Book> _books =
+    private static readonly IReadOnlyList<Product> _products =
     [
-        new("The Silent Library", InStock: true, Hardcover: true),
-        new("Maps of the Inner Sea", InStock: false, Hardcover: true),
-        new("A Field Guide to Dragons", InStock: true, Hardcover: false),
-        new("Tales from the Tavern", InStock: false, Hardcover: false),
+        new("Desk Lamp", InStock: true, Featured: true),
+        new("Wall Clock", InStock: false, Featured: true),
+        new("Coffee Mug", InStock: true, Featured: false),
+        new("Notebook", InStock: false, Featured: false),
     ];
 
     [SupplyParameterFromForm(FormName = "settings")]
@@ -70,10 +70,10 @@
     public bool InStock { get; set; }
 
     [SupplyParameterFromQuery]
-    public bool Hardcover { get; set; }
+    public bool Featured { get; set; }
 
-    private IEnumerable<Book> FilteredBooks =>
-        _books.Where(b => (!InStock || b.InStock) && (!Hardcover || b.Hardcover));
+    private IEnumerable<Product> FilteredProducts =>
+        _products.Where(p => (!InStock || p.InStock) && (!Featured || p.Featured));
 
     protected override void OnInitialized() => Settings ??= new();
 
@@ -81,10 +81,10 @@
     {
         public bool EmailUpdates { get; set; } = true;
 
-        public bool ShowCovers { get; set; } = true;
+        public bool ShowImages { get; set; } = true;
 
         public bool Newsletter { get; set; }
     }
 
-    private sealed record Book(string Title, bool InStock, bool Hardcover);
+    private sealed record Product(string Name, bool InStock, bool Featured);
 }

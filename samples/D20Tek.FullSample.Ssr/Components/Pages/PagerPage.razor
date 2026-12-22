@@ -14,19 +14,19 @@
 
 <table class="table table-sm">
     <thead>
-        <tr><th scope="col">#</th><th scope="col">Title</th><th scope="col">Author</th></tr>
+        <tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Category</th></tr>
     </thead>
     <tbody>
-        @foreach (var book in PageOf(QueryPage, QueryPageSize))
+        @foreach (var item in PageOf(QueryPage, QueryPageSize))
         {
-            <tr><td>@book.Number</td><td>@book.Title</td><td>@book.Author</td></tr>
+            <tr><td>@item.Number</td><td>@item.Name</td><td>@item.Category</td></tr>
         }
     </tbody>
 </table>
 
 <LinkPager CurrentPage="QueryPage"
            PageSize="QueryPageSize"
-           TotalItems="_books.Count"
+           TotalItems="_items.Count"
            PageSizeOptions="_pageSizes"
            ShowFirstLast="true"
            ShowDescription="true"
@@ -36,22 +36,22 @@
 <p>An <code>HrefBuilder</code> puts the page in the route instead: <code>pager/page/{n}</code>.</p>
 
 <ol start="@((RoutePageNumber - 1) * RoutePageSize + 1)">
-    @foreach (var book in PageOf(RoutePageNumber, RoutePageSize))
+    @foreach (var item in PageOf(RoutePageNumber, RoutePageSize))
     {
-        <li>@book.Title</li>
+        <li>@item.Name</li>
     }
 </ol>
 
 <LinkPager CurrentPage="RoutePageNumber"
            PageSize="RoutePageSize"
-           TotalItems="_books.Count"
+           TotalItems="_items.Count"
            HrefBuilder="@((page, _) => $"pager/page/{page}")" />
 
 @code {
     private const int RoutePageSize = 5;
     private static readonly IReadOnlyList<int> _pageSizes = [10, 20, 50];
-    private static readonly IReadOnlyList<Book> _books =
-        [.. Enumerable.Range(1, 137).Select(n => new Book(n, $"Book {n:000}", $"Author {(n % 17) + 1}"))];
+    private static readonly IReadOnlyList<Item> _items =
+        [.. Enumerable.Range(1, 137).Select(n => new Item(n, $"Item {n:000}", $"Category {(n % 17) + 1}"))];
 
     [Parameter]
     public int? RoutePage { get; set; }
@@ -69,8 +69,8 @@
 
     private int RoutePageNumber => Math.Max(1, RoutePage ?? 1);
 
-    private static IEnumerable<Book> PageOf(int page, int pageSize) =>
-        _books.Skip((page - 1) * pageSize).Take(pageSize);
+    private static IEnumerable<Item> PageOf(int page, int pageSize) =>
+        _items.Skip((page - 1) * pageSize).Take(pageSize);
 
-    private sealed record Book(int Number, string Title, string Author);
+    private sealed record Item(int Number, string Name, string Category);
 }

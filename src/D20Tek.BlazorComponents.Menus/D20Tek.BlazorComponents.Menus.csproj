@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <None Include="wwwroot\Menu.css" />
+    <None Include="wwwroot\Menu.ssr.js" />
   </ItemGroup>
 
 </Project>

@@ -105,29 +105,30 @@ A flyout built on the Popover API. The browser handles the outside click, Esc, t
 ### 7. PopoverPanel (new, `.Menus`)
 A popover disclosure that holds arbitrary content. It covers the common SSR header pattern of collapsing the navigation links and a search form into a hamburger panel on small screens. Today that pattern is typically hand-built with `<details><summary>`, which doesn't close on an outside click, Esc, or enhanced navigation. Unlike `PopoverMenu`, it has no `role="menu"`, so it can contain forms, inputs and any markup, and it follows the ARIA disclosure pattern recommended for site navigation.
 
-- Markup: trigger `<button type="button" popovertarget="@PanelId" aria-controls="@PanelId" aria-label="@TriggerAriaLabel">`, panel `<div id="@PanelId" popover="auto" class="popover-panel …">@ChildContent</div>`. `aria-expanded` is maintained by the browser for `popovertarget` invokers.
-- Parameters:
+- Markup: a wrapper `<div class="d20tek-popover-panel">` (takes `RemainingAttributes`) holding the trigger `<button type="button" popovertarget="@PanelId" aria-controls="@PanelId" aria-label="@TriggerAriaLabel" style="anchor-name: --…">` and the panel `<div id="@PanelId" popover="auto" class="d20tek-popover-panel__panel …" style="position-anchor: --…">@ChildContent</div>`. The browser exposes the expanded state of a `popovertarget` invoker (verified in Chrome's accessibility tree), so no `aria-expanded` is rendered.
+- Parameters (`TriggerIcon` was dropped during implementation: `OpenIcon` covers it):
 
 | Parameter | Type | Default | Purpose |
 |---|---|---|---|
 | `ChildContent` | `RenderFragment` | (required) | Panel content: `<nav>`, a search `<form>`, anything. |
-| `Trigger` | `RenderFragment?` | `null` | Custom trigger content (rendered inside the trigger button). |
-| `TriggerIcon` | `string?` | `null` | CSS class for an icon trigger. When `null` and no `Trigger`, a built-in hamburger SVG is used. |
+| `Trigger` | `RenderFragment?` | `null` | Custom trigger content, e.g. a text label. Replaces the icons (no icon swap). |
 | `OpenIcon` | `RenderFragment?` | `null` | Icon shown while the panel is closed. Overrides the built-in hamburger SVG. |
 | `CloseIcon` | `RenderFragment?` | `null` | Icon shown while the panel is open. Overrides the built-in "X" SVG. |
-| `ShowCloseIcon` | `bool` | `true` | Swap the trigger icon (built-in or `OpenIcon`) for the close icon (built-in or `CloseIcon`) while open, via CSS `:has(+ :popover-open)` / `:popover-open` sibling selectors (no script). |
-| `TriggerAriaLabel` | `string` | `"Menu"` | Accessible name for the trigger. |
-| `Id` | `string?` | auto | Stable panel id (needed when an app hand-writes another invoker). |
-| `Placement` | `MenuPlacement` | `BottomEnd` | Anchor-positioned placement (same mapping/fallback as `PopoverMenu`). |
-| `AnchorName` | `string?` | `null` | Anchor the panel to an app element instead of the trigger (e.g. the site header) via CSS anchor positioning (`position-anchor`). The app declares `anchor-name: --site-header` on that element, since the component can't style elements it doesn't render. |
-| `FullWidth` | `bool` | `false` | Panel spans the anchor element's width (the trigger, or `AnchorName` when set) directly below it, like a mobile header drawer. Fallback where anchor positioning is unsupported: `position: fixed`, full viewport width, with top from the `--d20tek-popover-panel-top` token. |
-| `PanelCssClass` / `TriggerCssClass` | `string?` | `null` | Extra classes. |
+| `ShowCloseIcon` | `bool` | `true` | Swap to the close icon while open, via `.d20tek-popover-panel:has(> :popover-open)` (no script). When `false` the open icon stays. |
+| `TriggerAriaLabel` | `string?` | `"Menu"` | Accessible name for the trigger; null or blank omits it (for a text `Trigger`). |
+| `Id` | `string?` | generated | Stable panel id. The anchor name is derived from it, with characters invalid in a CSS ident replaced by `-`. |
+| `Placement` | `MenuPlacement` | `BottomEnd` | Maps to a `position-area` class (e.g. `BottomEnd` → `bottom span-left`), with `position-try-fallbacks: flip-block, flip-inline`. |
+| `AnchorName` | `string?` | `null` | Anchor the panel to an app element (e.g. the site header). Accepts `site-header` or `--site-header`; the app declares `anchor-name` on that element. The trigger then gets no `anchor-name`. |
+| `FullWidth` | `bool` | `false` | Panel sits directly below the anchor at its width (`top: anchor(bottom); left: anchor(left); width: anchor-size(width)`; explicit width because the browser's default popover style is `width: fit-content`). Replaces the placement class. |
+| `PanelCssClass` / `TriggerCssClass` | `string?` | `null` | Extra classes. With `TriggerCssClass` set, the built-in trigger look (`__trigger--default` modifier) is omitted, so classes such as Bootstrap's `.btn` aren't overridden by `Menu.css`, which loads later with equal specificity. |
 
-- Shares `Menu.css` tokens (surface, border, shadow, radius, z-index) so it matches `PopoverMenu`/`FlyoutMenu` theming. Scoped `PopoverPanel.razor.css` holds the structural rules.
-- **Reset browser default popover styles** (`margin: auto` centering, `inset: 0`, border, padding, `overflow`) on the panel so only the component's placement and tokens apply. The same reset is shared with `PopoverMenu`.
+- **Styles live in the global `Menu.css`** (decision: not a scoped `PopoverPanel.razor.css`). The wrapper is added to the `--d20tek-menu-*` token and dark-theme selectors, and the panel inherits them because it stays a DOM descendant of the wrapper in the top layer. The panel resets the browser's default popover styles (`margin: auto`, `inset: 0`, border, padding) and keeps its `::backdrop` transparent, because `Modal.css` styles `::backdrop` globally, which dimmed the page behind an open panel.
+- **Fallback without anchor positioning:** a fixed panel at the top right (top from `--d20tek-popover-panel-top`, default `3.5rem`); `FullWidth` spans the viewport. Not verifiable in current Chrome.
 - **Responsive use** (documented, not built in): apps render their inline nav/search for wide screens and wrap the same content in a `PopoverPanel` for narrow screens, toggled with their own media queries. A `HideAbove` breakpoint parameter is out of scope for v1.
-- `Menu.ssr.js` closes an open `PopoverPanel` (and `PopoverMenu`) **when a link inside it is clicked**, before navigation, via `hidePopover()` in the same document-level click listener. It also closes them on `enhancedload` as a backstop. This matters because popover open state is not an attribute, so an enhanced-navigation DOM patch leaves it open. A form submit inside the panel (e.g. a GET search) is handled by the `enhancedload` backstop. Keyboard needs nothing more: Tab moves through content, and Esc and focus return come from the browser.
+- `wwwroot/Menu.ssr.js` (optional classic script, include once after `blazor.web.js`) acts on `.d20tek-popover-panel__panel`: it calls `hidePopover()` on the containing open panel when a link inside it is clicked or a form inside it is submitted (before navigation), and closes every open panel on `enhancedload` as a backstop, because popover open state is not an attribute and an enhanced-navigation DOM update leaves it open. Step 7 extends it to `PopoverMenu`.
 - Works identically in interactive render modes (no `@onclick`).
+- Testing: bUnit covers the markup (100% line and branch). Verified in headless Chrome over CDP against the SSR sample: open/close, Esc, outside click, icon swap, expanded state in the accessibility tree, full-width geometry against the header, four placements, enhanced search and link navigation leaving the panel closed, a GET filter form in a panel, and the wide/narrow header switch.
+- Sample: a `/popover-panel` page with a site header like TomeShelf's (inline nav and search on wide screens, a full-width `PopoverPanel` anchored to the header below 64rem, and a "?" `DialogTrigger` + `StaticDialog` help), placement examples and a filter form panel. The layout's top bar has a "?" help `StaticDialog`; the sidebar layout is unchanged (decision).
 
 ## Cross-cutting Work
 1. **Render-mode detection helper:** add `protected bool IsInteractive => RendererInfo.IsInteractive;` to `BaseComponent` (Core) so fixes read consistently.
