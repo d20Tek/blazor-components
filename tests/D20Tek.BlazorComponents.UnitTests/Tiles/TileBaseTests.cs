@@ -113,4 +113,18 @@ public class TileBaseTests
         // Assert
         StringAssert.Contains(comp.Find(".tile-avatar").GetAttribute("style"), $"background-color: {expected}");
     }
+
+    [TestMethod]
+    public void ImageBackgroundStyle_WithNullImageUrl_ReturnsEmptyUrl()
+    {
+        // Arrange
+        var ctx = new BunitContext();
+        var comp = ctx.Render<Tile>(p => p.Add(t => t.Title, "Hello"));
+
+        // Act
+        var result = comp.Instance.ImageBackgroundStyle;
+
+        // Assert
+        Assert.AreEqual("background-image: url(\"\");", result);
+    }
 }

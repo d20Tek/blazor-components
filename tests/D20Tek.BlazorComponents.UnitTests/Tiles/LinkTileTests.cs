@@ -115,7 +115,7 @@ public class LinkTileTests
         var comp = ctx.Render<LinkTile>(p => p
             .Add(t => t.Title, "Hello")
             .Add(t => t.Href, "https://example.com")
-            .Add(t => t.Clicked, EventCallback.Factory.Create<MouseEventArgs>(this, () => { })));
+            .Add(t => t.Clicked, EventCallback.Factory.Create<MouseEventArgs>(this, [ExcludeFromCodeCoverage] () => { })));
 
         // Assert
         Assert.IsTrue(comp.Find("a").HasAttribute("blazor:onclick"));
