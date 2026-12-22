@@ -1,0 +1,273 @@
+@page "/spinners"
+@inject NavigationManager Navigation
+
+<PageTitle>Spinner</PageTitle>
+
+<h3>Spinner Component</h3>
+<p>A spinner alerts a user that content is being loaded or processed, and they should wait for the activity to complete.
+   The animation is pure CSS, so it runs in static SSR without any script.</p>
+<p>The parameters form is a GET form: choose values and select <strong>Apply</strong>, and the page renders again with
+   the values from the query string.</p>
+<div class="d-flex align-items-center component-container">
+    <div class="p-2 interactivity-card">
+        <h5>Parameters</h5>
+        <form method="get" action="spinners" data-enhance>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <td><label for="option_color" style="margin-right: 5px;">Color</label></td>
+                        <td><input type="text" id="option_color" name="color" style="width: 150px;" value="@Color"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_secondary_color" style="margin-right: 5px;">Secondary Color</label></td>
+                        <td><input type="text" id="option_secondary_color" name="secondaryColor" style="width: 150px;" value="@SecondaryColor"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_label" style="margin-right: 5px;">Label</label></td>
+                        <td><input type="text" id="option_label" name="label" style="width: 150px;" value="@CurrentLabel"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_label_placement" style="margin-right: 5px;">Label Placement</label></td>
+                        <td>
+                            <select id="option_label_placement" name="labelPlacement">
+                                @foreach (var (value, label) in _placements)
+                                {
+                                    <option value="@value" selected="@(value == CurrentLabelPlacement)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_type" style="margin-right: 5px;">Type</label></td>
+                        <td>
+                            <select id="option_type" name="type">
+                                @foreach (var (value, label) in _types)
+                                {
+                                    <option value="@value" selected="@(value == CurrentType)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_size" style="margin-right: 5px;">Size</label></td>
+                        <td>
+                            <select id="option_size" name="size">
+                                @foreach (var (value, label) in SampleOptions.Sizes)
+                                {
+                                    <option value="@value" selected="@(value == CurrentSize)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_visible" style="margin-right: 5px;">IsVisible</label></td>
+                        <td><SwitchInput Id="option_visible" Name="visible" Checked="CurrentVisibility" Label="@ToggleLabel" /></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Apply</button>
+        </form>
+    </div>
+    <div class="p-2 flex-grow-1 justify-content-center">
+        <Spinner Color="@(Color ?? string.Empty)"
+                 SecondaryColor="@(SecondaryColor ?? string.Empty)"
+                 Label="@CurrentLabel"
+                 LabelPlacement="CurrentLabelPlacement"
+                 Type="CurrentType"
+                 Size="CurrentSize"
+                 IsVisible="CurrentVisibility" />
+    </div>
+</div>
+<hr />
+
+<h4>Default Spinner</h4>
+<p>This is a spinner with the default properties and styles.</p>
+<pre><code>&lt;Spinner /&gt;</code></pre>
+<Spinner />
+<hr />
+
+<h4>Spinner With Label (optional)</h4>
+<p>The spinner component can also display an optional label if it is provided as a parameter.</p>
+<pre><code>&lt;Spinner Label="Loading..." /&gt;</code></pre>
+<div style="width: 56px">
+    <Spinner Label="Loading..." />
+</div>
+<hr />
+
+<h4>Spinner With LabelPlacement</h4>
+<p>The spinner component allows you to place the label in four different positions:</p>
+<pre><code>&lt;Spinner Label="Top..." LabelPlacement=Placement.Top /&gt;</code></pre>
+<div class="row text-center">
+    <div class="col">
+        <Spinner Label="Top..." LabelPlacement=Placement.Top />
+    </div>
+    <div class="col">
+        <Spinner Label="Bottom..." LabelPlacement=Placement.Bottom />
+    </div>
+    <div class="col">
+        <Spinner Label="Left..." LabelPlacement=Placement.Left />
+    </div>
+    <div class="col">
+        <Spinner Label="Right..." LabelPlacement=Placement.Right />
+    </div>
+</div>
+<hr />
+
+<h4>Spinner Visibility</h4>
+<p>This is a spinner that allows changing of the IsVisible property to show and hide the spinner. In static SSR the
+   toggle is a link that flips the <code>spinnerVisible</code> query parameter.</p>
+<pre><code>&lt;Spinner IsVisible=@@SpinnerVisible /&gt;</code></pre>
+<div class="row">
+    <div class="col">
+        <a id="toggle-visibility" class="btn btn-outline-secondary" href="@ToggleVisibilityHref">
+            Toggle Visibility
+        </a>
+    </div>
+    <div class="col" id="visibility-demo">
+        <Spinner IsVisible="@CurrentSpinnerVisible" />
+    </div>
+</div>
+<hr />
+
+<h4>Spinner With Color Parameters</h4>
+<p>The spinner component also allows for simple customizations via component parameter: Color and SecondaryColor.
+   Color is the spinner's foreground color.
+   SecondaryColor is only supported for a few spinners (Ring, DualRing, and Hourglass) to allow a background color change.</p>
+<pre><code>&lt;Spinner Type=SpinType.DualRing Color="green" SecondaryColor="yellow" /&gt;</code></pre>
+<Spinner Type=SpinType.DualRing Color="green" SecondaryColor="yellow" />
+<hr />
+
+<h4>Spinner Type</h4>
+<p>The Spinner component has different types of displays:</p>
+<pre><code>&lt;Spinner Type=SpinType.Pulse Label="Pulse" style="color: green" /&gt;</code></pre>
+<div class="row text-center">
+    @foreach (var example in _typeExamples)
+    {
+        <div class="col">
+            <Spinner Type="example.Type" Label="@example.Label" style="@example.Style" />
+        </div>
+    }
+</div>
+<hr />
+
+<h4>Spinner With Styles</h4>
+<p>This is a spinner where styles are defined: color: red; height:120 px; width: 120px.</p>
+<pre><code>&lt;Spinner style="color: red; height: 120px; width: 120px" /&gt;</code></pre>
+<Spinner style="color: red; height: 120px; width: 120px" />
+<hr />
+
+<h4>Spinner With Id CSS</h4>
+<p>This is a spinner with a class based on element id. The CSS element changes several properties of the spinner component.</p>
+<pre><code>&lt;Spinner id="my-spinner" /&gt;</code></pre>
+<Spinner id="my-spinner" />
+<hr />
+
+<h4>Spinner With Additional Classes</h4>
+<p>This is a spinner with an additional class name. The CSS element changes several properties of the spinner component.</p>
+<pre><code>&lt;div class="my-custom-spinner"&gt;&lt;Spinner class="my-custom-spinner"/&gt;&lt;/div&gt;</code></pre>
+<div class="my-custom-spinner"><Spinner class="my-custom-spinner"/></div>
+<hr />
+
+<h4>Spinner Sizes</h4>
+<p>The Spinner component has different defined sizes that can be set (the default size is Small). Here are the sizes for each spinner type:</p>
+<pre><code>&lt;Spinner Type=SpinType.Pulse Label="Pulse" Size=Size.Medium style="color: green" /&gt;</code></pre>
+@foreach (var (size, sizeLabel) in _sizeRows)
+{
+    <div class="row text-center">
+        <div class="col">
+            @sizeLabel
+        </div>
+        @foreach (var example in _typeExamples)
+        {
+            <div class="col">
+                <Spinner Type="example.Type" Size="size" Label="@example.Label" style="@example.Style" />
+            </div>
+        }
+    </div>
+}
+<hr />
+
+@code {
+    private static readonly (Placement Value, string Label)[] _placements =
+        [(Placement.Top, "Top"), (Placement.Left, "Left"), (Placement.Bottom, "Bottom"), (Placement.Right, "Right")];
+
+    private static readonly (SpinType Value, string Label)[] _types =
+    [
+        (SpinType.Blocks, "Blocks"),
+        (SpinType.Circle, "Circle"),
+        (SpinType.DualRing, "Dual Ring"),
+        (SpinType.Ellipsis, "Ellipsis"),
+        (SpinType.Hourglass, "Hourglass"),
+        (SpinType.Pulse, "Pulse"),
+        (SpinType.Ring, "Ring"),
+        (SpinType.Ripple, "Ripple"),
+        (SpinType.Roller, "Roller"),
+        (SpinType.SpinIOS, "Spin iOS"),
+        (SpinType.Square, "Square"),
+    ];
+
+    private static readonly (SpinType Type, string Label, string? Style)[] _typeExamples =
+    [
+        (SpinType.Ring, "Ring", null),
+        (SpinType.Pulse, "Pulse", "color: green"),
+        (SpinType.Square, "Square", "color: darkorange"),
+        (SpinType.Hourglass, "Hourglass", "color: darkgray"),
+        (SpinType.DualRing, "Dual Ring", "color: lightblue"),
+        (SpinType.SpinIOS, "iOS Spinner", "color: purple"),
+        (SpinType.Ripple, "Ripple", "color: blue"),
+        (SpinType.Roller, "Roller", "color: darkgreen"),
+        (SpinType.Circle, "Circle", "color: red"),
+        (SpinType.Blocks, "Blocks", "color: gray"),
+        (SpinType.Ellipsis, "Ellipsis", "color: orange"),
+    ];
+
+    private static readonly (Size Size, string Label)[] _sizeRows =
+    [
+        (Size.ExtraSmall, "ExtraSmall"),
+        (Size.Small, "Small"),
+        (Size.Medium, "Medium"),
+        (Size.Large, "Large"),
+        (Size.ExtraLarge, "ExtraLarge"),
+    ];
+
+    [SupplyParameterFromQuery]
+    public string? Color { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? SecondaryColor { get; set; }
+
+    [SupplyParameterFromQuery(Name = "label")]
+    public string? LabelText { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? LabelPlacement { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Type { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public string? SizeValue { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Visible { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? SpinnerVisible { get; set; }
+
+    private string CurrentLabel => LabelText ?? "Label text";
+
+    private Placement CurrentLabelPlacement => SampleOptions.ParseEnum(LabelPlacement, Placement.Bottom);
+
+    private SpinType CurrentType => SampleOptions.ParseEnum(Type, SpinType.Ring);
+
+    private Size CurrentSize => SampleOptions.ParseEnum(SizeValue, Size.Small);
+
+    private bool CurrentVisibility => Visible ?? true;
+
+    private bool CurrentSpinnerVisible => SpinnerVisible ?? true;
+
+    private string ToggleLabel => CurrentVisibility ? "(visible)" : "(hidden)";
+
+    private string ToggleVisibilityHref =>
+        Navigation.GetUriWithQueryParameter("spinnerVisible", !CurrentSpinnerVisible);
+}

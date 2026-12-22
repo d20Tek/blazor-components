@@ -155,6 +155,45 @@ A popover disclosure that holds arbitrary content. It covers the common SSR head
 6. `PopoverPanel` + `Menu.ssr.js` (simplest popover; establishes the shared popover CSS/anchor placement).
 7. `PopoverMenu` (builds on the `PopoverPanel` plumbing).
 8. Docs, README table, changelog, release notes.
+9. SSR sample completeness: a page for every component that supports static SSR, modeled on the Wasm sample, and a tile-based home page (see below).
+10. `OffsetLinkPager<T>` in `.Vertically`: a static SSR sibling of `OffsetPager<T>` (see below).
+
+### Step 9: SSR sample pages and home page
+Every component marked "Yes" or "Yes, with limitations" in the README compatibility table gets a page in `samples/D20Tek.FullSample.Ssr`, so the sample shows the whole SSR story, not only the new components.
+
+- **New pages**, modeled on the Wasm pages (same sections, examples and wording where it still holds):
+  - `/spinners` (Spinner) and `/content-spinner` (ContentSpinner): the static example sections (default, label, label placement, colors, types, styles, sizes, content). The Wasm "Parameters" panel (`@bind` inputs plus a `ToggleSwitch`) becomes a GET form (text inputs, selects and a `SwitchInput`) read back with `[SupplyParameterFromQuery]`, and the "Visibility" button becomes a link that toggles `?visible=`.
+  - `/markdown-view` (MarkdownView): the static sections (default, tables, task lists, code blocks with the copy button). The live `oninput` editor becomes a POST form (`textarea` plus a Render button) that renders the posted markdown.
+  - `/toggle-panel` (TogglePanel): the static sections. The parameters panel becomes a GET form, and the page says that the panel opens and closes natively while `IsOpenChanged`/`OnToggle` don't fire. The Wasm "two-way binding with `@bind-IsOpen`" section becomes "set the starting state from the URL" (a link that sets `?open=`).
+  - `/result-view` (ResultView): the Show Success / Show Failure / Reset buttons become links (`?state=success|failure|empty`). The "Simulate Loading" button is dropped because static SSR has no second render; the Loading template is still shown with `?state=loading`.
+  - `/result-validator` (ResultValidator): the same registration form as an `EditForm` with `FormName` posting to the server, with the same validation rules and messages. `ResultValidator.HandleResult` runs in the submit handler.
+- **Existing pages stay** (Link Pager, Popover Menu, Popover Panel, Result Alert, Static Dialog, Switch Input, Tiles); they already cover their components.
+- **Project setup:** reference the Spinner, Markdown and TogglePanel projects; register `AddMarkdownRenderer()` and `AddResultValidator()` in `Program.cs`; link `markdown-view.css` and include `markdown-copy.js` in `App.razor`.
+- **Home page:** replace the bulleted demo list with a grid of `LinkTile`s (`Size.Small`, Open Iconic icons, one-line descriptions), laid out and recolored like the Wasm `Index.razor` (`.component-grid` flex-wrap grid with the dark green tile tokens). It has one tile per SSR page, in alphabetical order. The intro paragraph stays, plus one line pointing to the README compatibility table for the components that need an interactive render mode.
+- **Nav menu:** add the new pages, in alphabetical order.
+- **Verification:** build, then visit every page in headless Chrome over CDP: each renders with the static renderer and no `blazor:` attributes, the forms round-trip (GET options, markdown POST, validator POST), the links change state, and the home page tiles link to every page.
+- **Found during implementation:**
+  - `[SupplyParameterFromQuery]` doesn't bind enums, so the option forms read strings and parse them (`SampleOptions.ParseEnum`, with the shared size list).
+  - ResultView: a page property that builds a new `Result` on every render never settles in static SSR. `ResultView` raises `OnStateChanged` for each new instance, the callback re-renders the page, and the static renderer waits for quiescence, so the request hangs. The page builds its result once in `OnParametersSet` (the Wasm page keeps it in a field, so it never hit this).
+  - ResultValidator: with enhanced form handling (`Enhance`), Blazor's DOM update can leave a field's old `ValidationMessage` in place after that field becomes valid. The server response is correct, and the same happens with a plain `DataAnnotationsValidator`, so it's framework behavior. The validator form uses a full-page post (no `Enhance`), with a comment explaining why.
+  - `AddResultValidator()` is optional (it only sets a default field selector), so the sample registers only `AddMarkdownRenderer()` and `RegistrationService`, as the Wasm sample does.
+
+### Step 10: OffsetLinkPager&lt;T&gt; (new, `.Vertically`)
+`OffsetPager<T>` wraps `Pager` and raises `OnPageQuery` from its button callbacks, so it needs interactivity. `OffsetLinkPager<T>` is its static SSR sibling: it takes the same `PageOf<T>` and renders a `LinkPager`, just as `OffsetPager<T>` renders a `Pager`. The name follows the behavior-naming decision (`LinkPager` → `OffsetLinkPager`). It also works in interactive render modes.
+
+- **Parameters:**
+  - The same as `OffsetPager<T>`, with the same defaults: `Page`, `ShowNumbers`, `ShowFirstLast`, `ShowDescription`, `ShowPageSizeSelector`, `PageSizeOptions`, `BoundaryCount`, `MiddleCount`, `DisableResponsive`, `Size` (default `Small`), `IsVisible`, `RemainingAttributes`.
+  - Passed through from `LinkPager`: `PageParameterName`, `PageSizeParameterName`, `HrefBuilder`.
+  - No `OnPageQuery`: the page and page size travel in the URL.
+- **Mapping** (the same as `OffsetPager<T>`): `CurrentPage` = `Page.PageNumber` (1 when null), `PageSize` = `Page.PageSize` (else the first `PageSizeOptions` entry, else 10), `TotalItems` = `Page.TotalCount` clamped to `int.MaxValue`. Move this mapping into a small internal helper that both components use, so they can't drift.
+- **Reading the request back:** the consumer reads `page` and `pageSize` with `[SupplyParameterFromQuery]` and builds the `PagedRequest`. Documented with a sample in the Vertically README; no new public helper API in v1.
+- **Tests (bUnit, 100% line and branch):** the mapping (including a null `Page` and a `TotalCount` above `int.MaxValue`), the hrefs it produces (query keys, `HrefBuilder`), parameter pass-through to `LinkPager`, `IsVisible`, and no `blazor:` attributes under the static renderer. Existing `OffsetPager<T>` tests still pass after the helper refactor.
+- **Docs:**
+  - Vertically README: an `OffsetLinkPager<T>` section replacing the "use `LinkPager`" note.
+  - Root README: components list, package table, a compatibility row (Yes), and the OffsetPager row pointing to `OffsetLinkPager<T>`.
+  - The v1.11.23 release notes and the Vertically package description.
+- **Sample:** the SSR sample references `.Vertically` and gets an `/offset-link-pager` page (a `PageOf<T>` built from an in-memory list, query-string paging, a page-size selector), plus a home page tile and a nav link.
+- **Verification:** headless Chrome over CDP: paging and page-size links navigate with enhanced navigation, the list and pager agree on the page, and out-of-range query values are clamped.
 
 ## Decisions
 - `SwitchInput` supports both usage modes: posted form and GET filter form.

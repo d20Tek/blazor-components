@@ -11,25 +11,38 @@
     statically.
 </p>
 
-<h3>Demo pages</h3>
-<p>A demo page for each component built or fixed for static SSR.</p>
-<ul>
-    <li><a href="pager">Link Pager</a>: link-based paging with query string and route URLs, and page-size links.</li>
-    <li><a href="popover-menu">Popover Menu</a>: Popover API link menus for row actions and an account menu, with
-        keyboard support from the optional script.</li>
-    <li><a href="popover-panel">Popover Panel</a>: Popover API panels for navigation and search, including a full-width
-        header menu, placements and a filter form.</li>
-    <li><a href="result-alert">Result Alert</a>: success and failure alerts; the close button is hidden in static SSR.</li>
-    <li><a href="static-dialog">Static Dialog</a>: native dialogs opened by <code>DialogTrigger</code>, including a posted
-        form that reopens on a validation error.</li>
-    <li><a href="switch-input">Switch Input</a>: switch-styled checkboxes in a posted form and a GET filter form.</li>
-    <li><a href="tiles">Tiles</a>: <code>LinkTile</code> links with image, icon and initials media, including a broken image fallback.</li>
-</ul>
+<h3>Components</h3>
+<div class="component-grid">
+    <LinkTile Size="Size.Small" Href="content-spinner" Title="Content Spinner" IconCssClass="oi oi-reload"
+              Description="Overlay a spinner while content loads." />
+    <LinkTile Size="Size.Small" Href="pager" Title="Link Pager" IconCssClass="oi oi-list-rich"
+              Description="Paginate with links and the query string." />
+    <LinkTile Size="Size.Small" Href="markdown-view" Title="Markdown View" IconCssClass="oi oi-excerpt"
+              Description="Render markdown text as HTML content." />
+    <LinkTile Size="Size.Small" Href="popover-menu" Title="Popover Menu" IconCssClass="oi oi-ellipses"
+              Description="Link menus built on the Popover API." />
+    <LinkTile Size="Size.Small" Href="popover-panel" Title="Popover Panel" IconCssClass="oi oi-menu"
+              Description="Popover panels for navigation and search." />
+    <LinkTile Size="Size.Small" Href="result-alert" Title="Result Alert" IconCssClass="oi oi-check"
+              Description="Show success and error result alerts." />
+    <LinkTile Size="Size.Small" Href="result-validator" Title="Result Validator" IconCssClass="oi oi-task"
+              Description="Map result errors into a posted form." />
+    <LinkTile Size="Size.Small" Href="result-view" Title="Result View" IconCssClass="oi oi-eye"
+              Description="Render result outcomes with tailored views." />
+    <LinkTile Size="Size.Small" Href="spinners" Title="Spinner" IconCssClass="oi oi-reload"
+              Description="Show animated loading indicators." />
+    <LinkTile Size="Size.Small" Href="static-dialog" Title="Static Dialog" IconCssClass="oi oi-browser"
+              Description="Native dialogs with optional posted forms." />
+    <LinkTile Size="Size.Small" Href="switch-input" Title="Switch Input" IconCssClass="oi oi-transfer"
+              Description="Switch-styled checkboxes for forms." />
+    <LinkTile Size="Size.Small" Href="tiles" Title="Tiles" IconCssClass="oi oi-grid-three-up"
+              Description="Container-agnostic cards for lists and grids." />
+    <LinkTile Size="Size.Small" Href="toggle-panel" Title="Toggle Panel" IconCssClass="oi oi-caret-right"
+              Description="Expand and collapse content sections." />
+</div>
 
-<h3>Other components</h3>
-<p>These also work in static SSR without changes, so they have no demo page here: <code>Spinner</code>,
-   <code>ContentSpinner</code>, <code>MarkdownView</code>, <code>ResultValidator</code> (in a posted
-   <code>EditForm</code>), <code>ResultView</code> and <code>TogglePanel</code> (it opens and closes natively, but its
-   callbacks don't fire). The rest need an interactive render mode. The
-   <a href="https://github.com/d20Tek/blazor-components#static-ssr-support">README</a> has the full compatibility
-   table.</p>
+<p>
+    The other components need an interactive render mode. The
+    <a href="https://github.com/d20Tek/blazor-components#static-ssr-support">README</a> has the full static SSR
+    compatibility table.
+</p>

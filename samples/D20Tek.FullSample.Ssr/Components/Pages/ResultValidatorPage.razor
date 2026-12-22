@@ -1,0 +1,99 @@
+@page "/result-validator"
+@using D20Tek.Functional
+@using D20Tek.FullSample.Ssr.Services
+@inject RegistrationService RegistrationService
+
+<PageTitle>Result Validator</PageTitle>
+
+<h3>ResultValidator Component</h3>
+<p>The <code>ResultValidator</code> integrates <code>Result&lt;T&gt;</code> validation errors returned from an
+   API into a Blazor <code>EditForm</code>. When the submit action calls an API that returns validation errors,
+   the validator maps them into the form's <code>ValidationMessageStore</code> and displays them via a
+   <code>ValidationSummary</code> (or per-field <code>ValidationMessage</code>).</p>
+<p>In static SSR the <code>EditForm</code> has a <code>FormName</code> and posts to the server. The submit handler
+   calls the service and <code>HandleResult</code>, and the messages render with the response.</p>
+
+@* A full-page post, not Enhance: with enhanced form handling, Blazor's DOM update can leave a field's old
+   ValidationMessage in place after that field becomes valid (it happens with DataAnnotationsValidator too). *@
+<div>
+    <EditForm Model="Model" FormName="registration" OnValidSubmit="HandleSubmitAsync">
+        <ResultValidator @ref="_validator" />
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <InputText id="name" class="form-control" @bind-Value="Model!.Name" />
+            <ValidationMessage For="() => Model!.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" class="form-control" @bind-Value="Model!.Email" />
+            <ValidationMessage For="() => Model!.Email" />
+        </div>
+
+        <ValidationSummary />
+
+        <button type="submit" class="btn btn-primary mt-2">Submit</button>
+    </EditForm>
+
+    @if (!string.IsNullOrEmpty(_successMessage))
+    {
+        <div class="alert alert-success mt-3" role="alert" id="success-message">@_successMessage</div>
+    }
+</div>
+<br />
+
+<h3>ResultAlert Component</h3>
+<p>The <code>ResultAlert</code> renders a success or error alert based on the state of a
+   <code>Result&lt;T&gt;</code> value. It is fully customizable through render-fragment slots and
+   styling options. The examples below share the same <code>_lastResult</code> produced by the form
+   above &mdash; submit the form to see them update. The <a href="result-alert">Result Alert</a> page shows how its
+   close button behaves in static SSR.</p>
+
+<h5>Default alert</h5>
+<div id="default-alert">
+    <ResultAlert T="RegistrationModel" Result="_lastResult" />
+</div>
+
+<h5>Custom success content</h5>
+<ResultAlert T="RegistrationModel" Result="_lastResult">
+    <SuccessContent Context="value">
+        <span class="result-alert__title">Welcome, @value.Name!</span>
+        <div>We sent a confirmation to <strong>@value.Email</strong>.</div>
+    </SuccessContent>
+</ResultAlert>
+
+<h5>Custom error content</h5>
+<ResultAlert T="RegistrationModel" Result="_lastResult">
+    <ErrorContent Context="errors">
+        <span class="result-alert__title">Please fix @errors.Count issue(s):</span>
+        <ul>
+            @foreach (var error in errors)
+            {
+                <li><code>@error.Code</code> &mdash; @error.Message</li>
+            }
+        </ul>
+    </ErrorContent>
+</ResultAlert>
+<br />
+
+@code {
+    private ResultValidator? _validator;
+    private string _successMessage = string.Empty;
+    private Result<RegistrationModel>? _lastResult;
+
+    [SupplyParameterFromForm(FormName = "registration")]
+    public RegistrationModel? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private async Task HandleSubmitAsync()
+    {
+        var result = await RegistrationService.RegisterAsync(Model!);
+        _lastResult = result;
+
+        _validator?.HandleResult(
+            result,
+            onSuccess: value => _successMessage = $"Registered '{value.Name}' with email '{value.Email}'.");
+    }
+}

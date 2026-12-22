@@ -176,13 +176,29 @@ Blazor Web Apps can render pages with static server-side rendering (SSR): the se
 | TogglePanel | TogglePanel | Yes, with limitations | Opens and closes natively (it renders `<details>`), and `IsOpen` sets the starting state. `IsOpenChanged` and `OnToggle` don't fire. |
 | FlyoutMenu | Menus | Interactive only | Uses JavaScript interop and `@onclick`. Use `PopoverMenu`. |
 | PopoverMenu, PopoverPanel | Menus | Yes | Built for static SSR. |
-| ResultValidator | Functionally | Yes | Works in a posted `EditForm` (set `FormName`): call `HandleResult` from the submit handler, and the messages render with the response. |
+| ResultValidator | Functionally | Yes | Works in a posted `EditForm` (set `FormName`): call `HandleResult` from the submit handler, and the messages render with the response. See [Notes](#static-ssr-notes) about enhanced forms. |
 | ResultAlert | Functionally | Yes, with limitations | The close button is hidden, since it could never raise `OnDismiss`. `OnResultRendered`, `OnErrorsShown` and `OnSuccessShown` still fire. |
-| ResultView | Functionally | Yes | |
+| ResultView | Functionally | Yes | Pass a `Result` that stays the same between renders. See [Notes](#static-ssr-notes). |
 | ResultToast | Functionally | Interactive only | Built on Toast. |
 | Pager | Pager | Interactive only | Raises `CurrentPageChanged` from buttons. Use `LinkPager`. |
 | LinkPager | Pager | Yes | Built for static SSR. |
 | OffsetPager | Vertically | Interactive only | Wraps `Pager`. Use `LinkPager` and build the `PagedRequest` from the query string. |
+
+### Static SSR notes
+* **ResultView: keep the `Result` instance stable.** `ResultView` raises `OnStateChanged` when it receives a different `Result` instance. If the page creates the `Result` in a property or in markup (so each render makes a new one) and handles `OnStateChanged`, every callback re-renders the page and produces another new `Result`, so rendering never settles. In static SSR the server waits for rendering to finish, so the request never completes. Create the `Result` once, for example in `OnParametersSet`, and pass the field:
+  ```razor
+  <ResultView Result="_result" OnStateChanged="HandleStateChanged">...</ResultView>
+
+  @code {
+      private Result<Order>? _result;
+
+      [SupplyParameterFromQuery]
+      public int? OrderId { get; set; }
+
+      protected override void OnParametersSet() => _result = LoadOrder(OrderId);
+  }
+  ```
+* **ResultValidator: prefer a full-page post over `Enhance`.** With enhanced form handling (`<EditForm Enhance>` or `data-enhance`), Blazor patches the current page with the response. When a field that had an error becomes valid, its old `ValidationMessage` can stay on the page, even though the server's response no longer contains it. This is Blazor behavior and happens with `DataAnnotationsValidator` too, not only with `ResultValidator`. Leave `Enhance` off the `EditForm` so each post loads the full response and the messages always match it.
 
 ### Components built for static SSR
 * **LinkPager** (`.Pager`): the same look as `Pager`, but every control is a link with the page in the query string (`?page=3`), so paging is a normal GET that enhanced navigation handles. Read the page with `[SupplyParameterFromQuery]`; use `HrefBuilder` for route-based URLs such as `/books/page/3`. See the [Pager README](src/D20Tek.BlazorComponents.Pager/README.md#using-with-static-ssr).

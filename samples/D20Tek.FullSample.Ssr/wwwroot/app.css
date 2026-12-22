@@ -39,6 +39,20 @@ pre {
     padding: 2px 4px;
 }
 
+#my-spinner {
+    color: darkgreen;
+    border-right-color: lightgreen;
+    width: 5rem;
+    height: 5rem;
+    border-width: .5em;
+}
+
+.interactivity-card {
+    max-width: 360px;
+    border-right: 1px solid lightgray;
+    border-top: 8px solid darkgreen;
+}
+
 .component-container {
     border: 1px solid lightgray;
 }
@@ -123,8 +137,14 @@ html[data-theme="dark"] .top-row {
     color: #e6e6e6;
 }
 
-[data-theme="dark"] .component-container {
+[data-theme="dark"] .component-container,
+[data-theme="dark"] .interactivity-card {
     border-color: #333842;
+}
+
+[data-theme="dark"] .interactivity-card label,
+[data-theme="dark"] .interactivity-card td {
+    color: #e6e6e6;
 }
 
 /* Bootstrap's .table forces its own text color via --bs-table-color, which stays dark in dark mode. */
