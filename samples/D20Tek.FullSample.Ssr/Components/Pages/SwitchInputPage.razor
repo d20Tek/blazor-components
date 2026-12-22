@@ -1,0 +1,90 @@
+@page "/switch-input"
+
+<PageTitle>Switch Input</PageTitle>
+
+<h3>SwitchInput</h3>
+<p>The <code>SwitchInput</code> is a switch-styled native checkbox (<code>role="switch"</code>) for static SSR forms.
+   Browsers leave unchecked checkboxes out of a submission, so it also renders a hidden <code>false</code> input after
+   the checkbox: binding takes the first value, so a checked switch submits <code>true</code> and an unchecked one
+   submits only <code>false</code>. Its styling is self-contained, so it does not need Bootstrap.</p>
+
+<h5>Posted form</h5>
+<p>Both settings default to <code>true</code> in the model. Without the hidden input, turning one off and saving would
+   leave it <code>true</code>.</p>
+
+<form method="post" @formname="settings" data-enhance class="demo-surface mb-3">
+    <AntiforgeryToken />
+    <div class="d-flex flex-column gap-2 mb-3">
+        <SwitchInput Name="Settings.EmailUpdates" Checked="Settings!.EmailUpdates" Label="Email me product updates" />
+        <SwitchInput Name="Settings.ShowCovers" Checked="Settings!.ShowCovers" Label="Show book covers" />
+        <SwitchInput Name="Settings.Newsletter" Checked="Settings!.Newsletter" Label="Subscribe to the newsletter"
+                     AriaDescribedBy="newsletter-help" ToggleColor="darkgreen" />
+        <small id="newsletter-help" class="text-muted">A monthly email. Uses a custom on color.</small>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Save settings</button>
+</form>
+
+<p>Bound values: email updates <strong>@Settings!.EmailUpdates</strong>, show covers
+   <strong>@Settings.ShowCovers</strong>, newsletter <strong>@Settings.Newsletter</strong>.</p>
+
+<h5 class="mt-4">GET filter form</h5>
+<p>The switches submit as query parameters, read back with <code>[SupplyParameterFromQuery]</code>.</p>
+
+<form method="get" data-enhance class="demo-surface mb-3">
+    <div class="d-flex flex-wrap gap-4 mb-3">
+        <SwitchInput Name="inStock" Checked="InStock" Label="In stock only" />
+        <SwitchInput Name="hardcover" Checked="Hardcover" Label="Hardcover only" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary btn-sm">Apply filters</button>
+</form>
+
+<ul>
+    @foreach (var book in FilteredBooks)
+    {
+        <li>@book.Title (@(book.Hardcover ? "hardcover" : "paperback"), @(book.InStock ? "in stock" : "out of stock"))</li>
+    }
+</ul>
+
+<h5 class="mt-4">Sizes and states</h5>
+<div class="d-flex flex-wrap align-items-center gap-4">
+    <SwitchInput Name="demoXs" Size="Size.ExtraSmall" Checked="true" Label="Extra small" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoSm" Size="Size.Small" Checked="true" Label="Small" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoMd" Size="Size.Medium" Label="Medium" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoLg" Size="Size.Large" Checked="true" Label="Large" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoDisabled" Disabled="true" Checked="true" Label="Disabled" />
+</div>
+
+@code {
+    private static readonly IReadOnlyList<Book> _books =
+    [
+        new("The Silent Library", InStock: true, Hardcover: true),
+        new("Maps of the Inner Sea", InStock: false, Hardcover: true),
+        new("A Field Guide to Dragons", InStock: true, Hardcover: false),
+        new("Tales from the Tavern", InStock: false, Hardcover: false),
+    ];
+
+    [SupplyParameterFromForm(FormName = "settings")]
+    public SettingsModel? Settings { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool InStock { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Hardcover { get; set; }
+
+    private IEnumerable<Book> FilteredBooks =>
+        _books.Where(b => (!InStock || b.InStock) && (!Hardcover || b.Hardcover));
+
+    protected override void OnInitialized() => Settings ??= new();
+
+    public sealed class SettingsModel
+    {
+        public bool EmailUpdates { get; set; } = true;
+
+        public bool ShowCovers { get; set; } = true;
+
+        public bool Newsletter { get; set; }
+    }
+
+    private sealed record Book(string Title, bool InStock, bool Hardcover);
+}
