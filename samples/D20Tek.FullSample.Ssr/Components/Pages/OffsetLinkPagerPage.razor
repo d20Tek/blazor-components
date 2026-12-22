@@ -1,0 +1,71 @@
+@page "/offset-link-pager"
+@using D20Tek.Vertically.Queries.Pagination
+
+<PageTitle>Offset Link Pager</PageTitle>
+
+<h3>OffsetLinkPager</h3>
+<p>The <code>OffsetLinkPager&lt;T&gt;</code> is the static SSR sibling of <code>OffsetPager&lt;T&gt;</code>. It binds to
+   a D20Tek.Vertically <code>PageOf&lt;T&gt;</code> and renders a <code>LinkPager</code>, so paging is a plain GET request
+   that works with enhanced navigation. There is no <code>OnPageQuery</code> callback: the page reads
+   <code>page</code> and <code>pageSize</code> from the query string, builds a <code>PagedRequest</code>, and runs the
+   query.</p>
+
+<p id="request-summary">Request: page <strong>@_request.PageNumber</strong>, page size <strong>@_request.PageSize</strong>
+   (skip @_request.Skip, take @_request.Take)</p>
+
+<table class="table table-sm" id="items">
+    <thead>
+        <tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Category</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in _page.Items)
+        {
+            <tr><td>@item.Number</td><td>@item.Name</td><td>@item.Category</td></tr>
+        }
+        @if (_page.Items.Count == 0)
+        {
+            <tr><td colspan="3" class="text-muted">No items on this page.</td></tr>
+        }
+    </tbody>
+</table>
+
+<OffsetLinkPager Page="_page"
+                 PageSizeOptions="_pageSizes"
+                 ShowFirstLast="true"
+                 ShowDescription="true"
+                 ShowPageSizeSelector="true" />
+
+<p class="mt-3 small">A page past the last one (try <a href="offset-link-pager?page=999">page 999</a>) returns no items,
+   while the pager's links stay within the real page range.</p>
+
+@code {
+    private static readonly IReadOnlyList<int> _pageSizes = [10, 20, 50];
+    private static readonly IReadOnlyList<Item> _items =
+        [.. Enumerable.Range(1, 137).Select(n => new Item(n, $"Item {n:000}", $"Category {(n % 17) + 1}"))];
+
+    private PagedRequest _request = new();
+    private PageOf<Item> _page = PageOf<Item>.Empty(new PagedRequest());
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    [SupplyParameterFromQuery(Name = "pageSize")]
+    public int? PageSizeValue { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Query values come from the URL, so check them before using them.
+        _request = new PagedRequest
+        {
+            PageNumber = Math.Max(1, Page ?? 1),
+            PageSize = PageSizeValue is int size && _pageSizes.Contains(size) ? size : _pageSizes[0],
+        };
+        _page = QueryItems(_request);
+    }
+
+    // Stands in for a Vertically query handler that returns a PageOf<T>.
+    private static PageOf<Item> QueryItems(PagedRequest request) =>
+        PageOf<Item>.Create([.. _items.Skip(request.Skip).Take(request.Take)], request, _items.Count);
+
+    private sealed record Item(int Number, string Name, string Category);
+}

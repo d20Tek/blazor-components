@@ -194,6 +194,7 @@ Every component marked "Yes" or "Yes, with limitations" in the README compatibil
   - The v1.11.23 release notes and the Vertically package description.
 - **Sample:** the SSR sample references `.Vertically` and gets an `/offset-link-pager` page (a `PageOf<T>` built from an in-memory list, query-string paging, a page-size selector), plus a home page tile and a nav link.
 - **Verification:** headless Chrome over CDP: paging and page-size links navigate with enhanced navigation, the list and pager agree on the page, and out-of-range query values are clamped.
+- **Done:** `OffsetLinkPager<T>` and the shared internal `OffsetPageMetrics` helper (`OffsetPager<T>`'s 12 tests pass unchanged); 100% line and branch coverage on all three classes. Labels such as `PreviousLabel` reach `LinkPager` through the attribute splat, as they reach `Pager` today. The sample page pages 137 items with a `PagedRequest` built from the query; `?page=999` shows an empty list with links clamped to page 14, and invalid values fall back to page 1 and the first page size.
 
 ## Decisions
 - `SwitchInput` supports both usage modes: posted form and GET filter form.

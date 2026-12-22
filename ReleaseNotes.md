@@ -7,6 +7,7 @@
   * `SwitchInput` (**ToggleSwitch**): a switch-styled native checkbox (`role="switch"`) with its own styles (no Bootstrap needed) for posted forms and GET filter forms. A hidden `false` value (`EmitHiddenFalse`) makes unchecked switches bind `false`.
   * `PopoverMenu` (**Menus**): a Popover API menu of links with the `FlyoutMenu` items and styles. It takes link, header and separator entries; action entries are skipped.
   * `PopoverPanel` (**Menus**): a Popover API disclosure for any content, such as site navigation and a search form, with CSS anchor positioning (`Placement`, `AnchorName`, `FullWidth`) and open/close icons.
+  * `OffsetLinkPager<T>` (**Vertically**): the `LinkPager` counterpart of `OffsetPager<T>`. It binds to the same `PageOf<T>` and renders links, so paging works without an `OnPageQuery` callback; `OffsetPager<T>` and `OffsetLinkPager<T>` now share their page-to-pager mapping.
   * Optional `Modal.ssr.js` and `Menu.ssr.js` scripts: fallbacks for invoker commands and `<dialog closedby>`, menu keyboard support, and closing dialogs and popovers when navigation starts inside them and after enhanced navigation. Every component works without them.
 * Fixed `LinkTile` for static SSR: it no longer renders a click handler when `Clicked` has none, and a failed image falls back to the initials avatar without relying on `@onerror`.
 * Changed `ResultAlert` to hide its close button when it renders without interactivity, since the button could never raise `OnDismiss`.
