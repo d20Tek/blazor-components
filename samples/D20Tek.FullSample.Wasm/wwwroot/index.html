@@ -42,7 +42,10 @@
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
     <script src="_content/D20Tek.BlazorComponents.Markdown/markdown-copy.js" defer></script>
-    <script>navigator.serviceWorker.register('service-worker.js');</script>
+    <script>
+        // Skip the service worker on localhost: it breaks VS WebAssembly debugging on F5.
+        if (location.hostname !== 'localhost') navigator.serviceWorker.register('service-worker.js');
+    </script>
     <script src="https://kit.fontawesome.com/40b6d353df.js" crossorigin="anonymous"></script>
 </body>
 
