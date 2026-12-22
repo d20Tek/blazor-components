@@ -1,0 +1,61 @@
+@inherits BaseComponent
+
+@if (IsVisible)
+{
+<dialog @attributes="@RemainingAttributes" id="@Id" class="@CssClass" style="@CssStyles" aria-labelledby="@TitleId"
+        aria-describedby="@SummaryId" closedby="@ClosedBy" open="@OpenOnRender" data-open-on-render="@OpenOnRender">
+    <header class="modal-dialog__header">
+        <div class="modal-dialog__header-content">
+            <h2 class="modal-dialog__title" id="@TitleId">@Title</h2>
+            @if (HasSummary)
+            {
+                <p class="modal-dialog__summary" id="@SummaryId">@Summary</p>
+            }
+        </div>
+        @if (ShowCloseButton)
+        {
+            <button type="button" class="modal-dialog__close-btn" commandfor="@Id" command="close" aria-label="Close">
+                &times;
+            </button>
+        }
+    </header>
+    @if (HasForm)
+    {
+        <form method="post" @formname="@FormName" @onsubmit="OnSubmit" data-enhance class="static-dialog__form">
+            <AntiforgeryToken />
+            @Content
+        </form>
+    }
+    else
+    {
+        @Content
+    }
+</dialog>
+}
+
+@code {
+    private RenderFragment Content => @<text>
+        <div class="modal-dialog__body">
+            @ChildContent
+        </div>
+        @if (HasFooter)
+        {
+            <footer class="modal-dialog__footer">
+                @FooterContent
+                @if (ShowCancelButton)
+                {
+                    <button type="button" class="modal-dialog__btn modal-dialog__btn-cancel" commandfor="@Id"
+                            command="close">
+                        @CancelButtonText
+                    </button>
+                }
+                @if (ShowFormSubmitButton)
+                {
+                    <button type="submit" class="modal-dialog__btn modal-dialog__btn-submit">
+                        @SubmitButtonText
+                    </button>
+                }
+            </footer>
+        }
+    </text>;
+}

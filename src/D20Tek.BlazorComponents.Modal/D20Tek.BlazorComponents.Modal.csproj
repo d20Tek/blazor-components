@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <None Include="wwwroot\Modal.js" />
+    <None Include="wwwroot\Modal.ssr.js" />
   </ItemGroup>
 
 </Project>

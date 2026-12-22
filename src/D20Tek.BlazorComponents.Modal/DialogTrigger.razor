@@ -1,0 +1,6 @@
+@* The attribute splat comes first so callers can add a class, title or aria-label but cannot override the invoker
+   wiring that opens the dialog. *@
+<button @attributes="@RemainingAttributes" type="button" commandfor="@DialogId" command="show-modal"
+        aria-haspopup="dialog">
+    @ChildContent
+</button>
