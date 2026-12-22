@@ -7,6 +7,9 @@ public sealed class MenuLink : ComponentBase
     [CascadingParameter]
     private FlyoutMenu? Parent { get; set; }
 
+    [CascadingParameter]
+    private PopoverMenu? PopoverParent { get; set; }
+
     [Parameter]
     public string Label { get; set; } = string.Empty;
 
@@ -40,6 +43,8 @@ public sealed class MenuLink : ComponentBase
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         var onClick = Parent is not null ? Parent.WrapClose(CloseOnClick, OnClick) : OnClick;
-        MenuMarkup.RenderLink(builder, Label, Icon, IconContent, IsDisabled, IsDestructive, AriaLabel, Href, Target, onClick);
+        MenuMarkup.RenderLink(
+            builder, Label, Icon, IconContent, IsDisabled, IsDestructive, AriaLabel, Href, Target, onClick,
+            rovingTabIndex: PopoverParent is null);
     }
 }

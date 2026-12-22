@@ -201,4 +201,29 @@ public sealed partial class ResultAlertTests
         Assert.IsNotNull(captured);
         Assert.HasCount(1, captured);
     }
+
+    [TestMethod]
+    public void RenderCallbacks_WithStaticRenderer_StillFire()
+    {
+        // arrange
+        this.UseStaticRenderer();
+        Result<TestModel>? rendered = null;
+        var successShown = false;
+        IReadOnlyList<Error>? errorsShown = null;
+
+        // act
+        Render<ResultAlert<TestModel>>(parameters => parameters
+            .Add(p => p.Result, SuccessResult())
+            .Add(p => p.OnResultRendered, r => rendered = r)
+            .Add(p => p.OnSuccessShown, () => successShown = true));
+        Render<ResultAlert<TestModel>>(parameters => parameters
+            .Add(p => p.Result, FailureResult(Error.Validation("Name", "Required.")))
+            .Add(p => p.OnErrorsShown, errors => errorsShown = errors));
+
+        // assert
+        Assert.IsNotNull(rendered);
+        Assert.IsTrue(successShown);
+        Assert.IsNotNull(errorsShown);
+        Assert.HasCount(1, errorsShown);
+    }
 }

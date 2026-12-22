@@ -1,0 +1,90 @@
+@page "/switch-input"
+
+<PageTitle>Switch Input</PageTitle>
+
+<h3>SwitchInput</h3>
+<p>The <code>SwitchInput</code> is a switch-styled native checkbox (<code>role="switch"</code>) for static SSR forms.
+   Browsers leave unchecked checkboxes out of a submission, so it also renders a hidden <code>false</code> input after
+   the checkbox: binding takes the first value, so a checked switch submits <code>true</code> and an unchecked one
+   submits only <code>false</code>. Its styling is self-contained, so it does not need Bootstrap.</p>
+
+<h5>Posted form</h5>
+<p>Both settings default to <code>true</code> in the model. Without the hidden input, turning one off and saving would
+   leave it <code>true</code>.</p>
+
+<form method="post" @formname="settings" data-enhance class="demo-surface mb-3">
+    <AntiforgeryToken />
+    <div class="d-flex flex-column gap-2 mb-3">
+        <SwitchInput Name="Settings.EmailUpdates" Checked="Settings!.EmailUpdates" Label="Email me product updates" />
+        <SwitchInput Name="Settings.ShowImages" Checked="Settings!.ShowImages" Label="Show images" />
+        <SwitchInput Name="Settings.Newsletter" Checked="Settings!.Newsletter" Label="Subscribe to the newsletter"
+                     AriaDescribedBy="newsletter-help" ToggleColor="darkgreen" />
+        <small id="newsletter-help" class="text-muted">A monthly email. Uses a custom on color.</small>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Save settings</button>
+</form>
+
+<p>Bound values: email updates <strong>@Settings!.EmailUpdates</strong>, show images
+   <strong>@Settings.ShowImages</strong>, newsletter <strong>@Settings.Newsletter</strong>.</p>
+
+<h5 class="mt-4">GET filter form</h5>
+<p>The switches submit as query parameters, read back with <code>[SupplyParameterFromQuery]</code>.</p>
+
+<form method="get" data-enhance class="demo-surface mb-3">
+    <div class="d-flex flex-wrap gap-4 mb-3">
+        <SwitchInput Name="inStock" Checked="InStock" Label="In stock only" />
+        <SwitchInput Name="featured" Checked="Featured" Label="Featured only" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary btn-sm">Apply filters</button>
+</form>
+
+<ul>
+    @foreach (var product in FilteredProducts)
+    {
+        <li>@product.Name (@(product.Featured ? "featured" : "standard"), @(product.InStock ? "in stock" : "out of stock"))</li>
+    }
+</ul>
+
+<h5 class="mt-4">Sizes and states</h5>
+<div class="d-flex flex-wrap align-items-center gap-4">
+    <SwitchInput Name="demoXs" Size="Size.ExtraSmall" Checked="true" Label="Extra small" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoSm" Size="Size.Small" Checked="true" Label="Small" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoMd" Size="Size.Medium" Label="Medium" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoLg" Size="Size.Large" Checked="true" Label="Large" EmitHiddenFalse="false" />
+    <SwitchInput Name="demoDisabled" Disabled="true" Checked="true" Label="Disabled" />
+</div>
+
+@code {
+    private static readonly IReadOnlyList<Product> _products =
+    [
+        new("Desk Lamp", InStock: true, Featured: true),
+        new("Wall Clock", InStock: false, Featured: true),
+        new("Coffee Mug", InStock: true, Featured: false),
+        new("Notebook", InStock: false, Featured: false),
+    ];
+
+    [SupplyParameterFromForm(FormName = "settings")]
+    public SettingsModel? Settings { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool InStock { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Featured { get; set; }
+
+    private IEnumerable<Product> FilteredProducts =>
+        _products.Where(p => (!InStock || p.InStock) && (!Featured || p.Featured));
+
+    protected override void OnInitialized() => Settings ??= new();
+
+    public sealed class SettingsModel
+    {
+        public bool EmailUpdates { get; set; } = true;
+
+        public bool ShowImages { get; set; } = true;
+
+        public bool Newsletter { get; set; }
+    }
+
+    private sealed record Product(string Name, bool InStock, bool Featured);
+}

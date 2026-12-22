@@ -1,0 +1,70 @@
+<div class="top-row ps-3 navbar navbar-dark" style="background-color: darkgreen;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">d20Tek Components SSR</a>
+    </div>
+</div>
+
+@* Static SSR has no @onclick, so the phone-width menu toggle is a styled checkbox (as in the Blazor Web App
+   template). Clicking a link unchecks it so the menu closes after enhanced navigation. *@
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="oi oi-home" aria-hidden="true"></span> Home
+            </NavLink>
+            <NavLink class="nav-link" href="content-spinner" Match="NavLinkMatch.All">
+                <span class="oi oi-reload" aria-hidden="true"></span> Content Spinner
+            </NavLink>
+            <NavLink class="nav-link" href="countdown-timer" Match="NavLinkMatch.All">
+                <span class="oi oi-timer" aria-hidden="true"></span> Countdown Timer
+            </NavLink>
+            <NavLink class="nav-link" href="pager" Match="NavLinkMatch.Prefix">
+                <span class="oi oi-list-rich" aria-hidden="true"></span> Link Pager
+            </NavLink>
+            <NavLink class="nav-link" href="markdown-view" Match="NavLinkMatch.All">
+                <span class="oi oi-excerpt" aria-hidden="true"></span> Markdown View
+            </NavLink>
+            <NavLink class="nav-link" href="offset-link-pager" Match="NavLinkMatch.All">
+                <span class="oi oi-list" aria-hidden="true"></span> Offset Link Pager
+            </NavLink>
+            <NavLink class="nav-link" href="popover-menu" Match="NavLinkMatch.All">
+                <span class="oi oi-ellipses" aria-hidden="true"></span> Popover Menu
+            </NavLink>
+            <NavLink class="nav-link" href="popover-panel" Match="NavLinkMatch.All">
+                <span class="oi oi-menu" aria-hidden="true"></span> Popover Panel
+            </NavLink>
+            <NavLink class="nav-link" href="result-alert" Match="NavLinkMatch.All">
+                <span class="oi oi-check" aria-hidden="true"></span> Result Alert
+            </NavLink>
+            <NavLink class="nav-link" href="result-validator" Match="NavLinkMatch.All">
+                <span class="oi oi-task" aria-hidden="true"></span> Result Validator
+            </NavLink>
+            <NavLink class="nav-link" href="result-view" Match="NavLinkMatch.All">
+                <span class="oi oi-eye" aria-hidden="true"></span> Result View
+            </NavLink>
+            <NavLink class="nav-link" href="span-timer" Match="NavLinkMatch.All">
+                <span class="oi oi-timer" aria-hidden="true"></span> Span Timer
+            </NavLink>
+            <NavLink class="nav-link" href="spinners" Match="NavLinkMatch.All">
+                <span class="oi oi-reload" aria-hidden="true"></span> Spinner
+            </NavLink>
+            <NavLink class="nav-link" href="static-dialog" Match="NavLinkMatch.All">
+                <span class="oi oi-browser" aria-hidden="true"></span> Static Dialog
+            </NavLink>
+            <NavLink class="nav-link" href="switch-input" Match="NavLinkMatch.All">
+                <span class="oi oi-transfer" aria-hidden="true"></span> Switch Input
+            </NavLink>
+            <NavLink class="nav-link" href="tiles" Match="NavLinkMatch.All">
+                <span class="oi oi-grid-three-up" aria-hidden="true"></span> Tiles
+            </NavLink>
+            <NavLink class="nav-link" href="timer" Match="NavLinkMatch.All">
+                <span class="oi oi-timer" aria-hidden="true"></span> Timer
+            </NavLink>
+            <NavLink class="nav-link" href="toggle-panel" Match="NavLinkMatch.All">
+                <span class="oi oi-caret-right" aria-hidden="true"></span> Toggle Panel
+            </NavLink>
+        </div>
+    </nav>
+</div>

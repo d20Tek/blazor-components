@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Description>Blazor UI components that integrate with the D20Tek.Vertically framework. Includes OffsetPager, a strongly-typed pagination component that binds to PageOf&lt;T&gt; paged results and raises a page-query callback. Additional Vertically-focused components will expand this package over time.</Description>
+    <Description>Blazor UI components that integrate with the D20Tek.Vertically framework. Includes OffsetPager, a strongly-typed pagination component that binds to PageOf&lt;T&gt; paged results and raises a page-query callback, and OffsetLinkPager, its link-based sibling for static server-side rendering. Additional Vertically-focused components will expand this package over time.</Description>
     <PackageTags>Blazor .NET Components WebAssembly Vertically Pagination Pager PageOf</PackageTags>
   </PropertyGroup>
 

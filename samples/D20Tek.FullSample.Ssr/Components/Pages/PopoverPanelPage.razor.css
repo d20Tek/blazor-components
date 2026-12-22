@@ -1,0 +1,62 @@
+/* The header is the anchor for the full-width menu panel (PopoverPanel AnchorName="demo-site-header"). */
+.demo-site-header {
+    anchor-name: --demo-site-header;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+    background-color: #fafafa;
+}
+
+.demo-brand {
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: auto;
+}
+
+.demo-site-nav {
+    display: flex;
+    gap: 1rem;
+}
+
+.demo-site-search,
+.demo-menu-search {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.demo-site-header ::deep .demo-help-button {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.demo-menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* Wide screens: links and search inline, no menu. Up to 64rem: they move into the PopoverPanel. */
+.demo-site-header ::deep .demo-site-menu {
+    display: none;
+}
+
+@media (max-width: 64rem) {
+    .demo-site-nav,
+    .demo-site-search {
+        display: none;
+    }
+
+    .demo-site-header ::deep .demo-site-menu {
+        display: inline-block;
+    }
+}

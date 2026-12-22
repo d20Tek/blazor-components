@@ -1,0 +1,90 @@
+@page "/static-dialog"
+
+<PageTitle>Static Dialog</PageTitle>
+
+<h3>StaticDialog</h3>
+<p>The <code>StaticDialog</code> is a native <code>&lt;dialog&gt;</code> for static SSR. A <code>DialogTrigger</code> opens
+   it with an invoker command (<code>commandfor</code> and <code>command="show-modal"</code>), and its close and cancel
+   buttons use <code>command="close"</code>, so it needs no Blazor interactivity. It uses the same styles as
+   <code>ModalDialog</code>. The optional <code>Modal.ssr.js</code> script, included in this app's <code>App.razor</code>,
+   adds fallbacks for browsers without invoker commands or <code>closedby</code>, and keeps open dialogs in step with
+   enhanced navigation.</p>
+
+<h5>Information dialog</h5>
+<p>Light dismiss is on, so a backdrop click closes it as well as Esc and the close button. Clicking the link in its
+   footer closes the dialog before enhanced navigation.</p>
+<DialogTrigger DialogId="info-dialog" class="btn btn-outline-primary btn-sm">Show help</DialogTrigger>
+
+<StaticDialog Id="info-dialog" Title="Using this page" Summary="A quick guide to this page." LightDismiss="true">
+    <ChildContent>
+        <p>Items are listed in the order they were added. Use the pager below the list to move between pages,
+           and the switches above it to filter the results.</p>
+        <p>Press <kbd>Esc</kbd>, click outside the dialog, or use the close button to dismiss it.</p>
+    </ChildContent>
+    <FooterContent>
+        <a href="pager" class="btn btn-link btn-sm">Go to the Link Pager demo</a>
+    </FooterContent>
+</StaticDialog>
+
+<h5 class="mt-4">Form dialog</h5>
+<p>Setting <code>FormName</code> wraps the dialog's body and footer in an enhanced POST form with an antiforgery token.
+   <code>OnSubmit</code> runs on the server when the form posts. An empty name fails validation, and the page renders
+   the dialog again with <code>OpenOnRender</code> so it reopens with the error.</p>
+<DialogTrigger DialogId="rename-dialog" class="btn btn-primary btn-sm">Rename project</DialogTrigger>
+
+<p class="mt-2">Project name: <strong>@_projectName</strong></p>
+
+<StaticDialog Id="rename-dialog" Title="Rename project" FormName="rename-project" OnSubmit="HandleRename"
+              ShowCancelButton="true" SubmitButtonText="Save" OpenOnRender="@(_renameError is not null)" Size="Size.Small">
+    <label for="project-name" class="form-label">Project name</label>
+    <input id="project-name" name="Rename.Name" value="@Rename!.Name" class="form-control @(_renameError is null ? "" : "is-invalid")"
+           aria-describedby="@(_renameError is null ? null : "project-name-error")" />
+    @if (_renameError is not null)
+    {
+        <div id="project-name-error" class="invalid-feedback">@_renameError</div>
+    }
+</StaticDialog>
+
+<h5 class="mt-4">Positions and sizes</h5>
+<p>The <code>Position</code> and <code>Size</code> parameters use the same classes as <code>ModalDialog</code>.</p>
+<div class="d-flex flex-wrap gap-2">
+    <DialogTrigger DialogId="top-dialog" class="btn btn-outline-secondary btn-sm">Top, extra small</DialogTrigger>
+    <DialogTrigger DialogId="bottom-dialog" class="btn btn-outline-secondary btn-sm">Bottom, large</DialogTrigger>
+</div>
+
+<StaticDialog Id="top-dialog" Title="Top" Position="VerticalPosition.Top" Size="Size.ExtraSmall" ShowCancelButton="true"
+              CancelButtonText="Close">
+    An extra small dialog near the top of the window.
+</StaticDialog>
+
+<StaticDialog Id="bottom-dialog" Title="Bottom" Position="VerticalPosition.Bottom" Size="Size.Large" LightDismiss="true">
+    A large dialog near the bottom of the window, with light dismiss.
+</StaticDialog>
+
+@code {
+    private string _projectName = "My project";
+    private string? _renameError;
+
+    [SupplyParameterFromForm(FormName = "rename-project")]
+    public RenameModel? Rename { get; set; }
+
+    protected override void OnInitialized() => Rename ??= new();
+
+    private void HandleRename()
+    {
+        var name = Rename!.Name?.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            _renameError = "Enter a name for the project.";
+            return;
+        }
+
+        _projectName = name;
+        Rename.Name = null;
+    }
+
+    public sealed class RenameModel
+    {
+        public string? Name { get; set; }
+    }
+}

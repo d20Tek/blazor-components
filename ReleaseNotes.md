@@ -1,6 +1,22 @@
 # Release Notes
 
-## Release v1.11.22 (unreleased)
+## Release v1.11.23
+* Added static server-side rendering (SSR) support for Blazor Web Apps that render without an interactive render mode. The new components live in the existing packages, are named for what they do, and also work in interactive render modes. The README has a compatibility table for every component.
+  * `LinkPager` (**Pager**): the `Pager` look with link-based paging. Every control is an `<a href>` with the page in the query string (or a custom URL from `HrefBuilder`), the page sizes render as links, and unavailable controls render as disabled links. `Pager` and `LinkPager` now share a `PagerBase` and `PagerFrame`; `Pager`'s API and markup are unchanged.
+  * `StaticDialog` and `DialogTrigger` (**Modal**): a native `<dialog>` with the `ModalDialog` styles, opened and closed with invoker commands. `FormName` wraps the body in an enhanced POST form with an antiforgery token and `OnSubmit`; also `FooterContent`, `LightDismiss` (`closedby`) and `OpenOnRender`.
+  * `SwitchInput` (**ToggleSwitch**): a switch-styled native checkbox (`role="switch"`) with its own styles (no Bootstrap needed) for posted forms and GET filter forms. A hidden `false` value (`EmitHiddenFalse`) makes unchecked switches bind `false`.
+  * `PopoverMenu` (**Menus**): a Popover API menu of links with the `FlyoutMenu` items and styles. It takes link, header and separator entries; action entries are skipped.
+  * `PopoverPanel` (**Menus**): a Popover API disclosure for any content, such as site navigation and a search form, with CSS anchor positioning (`Placement`, `AnchorName`, `FullWidth`) and open/close icons.
+  * `OffsetLinkPager<T>` (**Vertically**): the `LinkPager` counterpart of `OffsetPager<T>`. It binds to the same `PageOf<T>` and renders links, so paging works without an `OnPageQuery` callback; `OffsetPager<T>` and `OffsetLinkPager<T>` now share their page-to-pager mapping.
+  * Optional `Modal.ssr.js` and `Menu.ssr.js` scripts: fallbacks for invoker commands and `<dialog closedby>`, menu keyboard support, and closing dialogs and popovers when navigation starts inside them and after enhanced navigation. Every component works without them.
+* Fixed `Timer`, `SpanTimer` and `CountdownTimer` for static SSR: without interactivity they no longer start a server-side timer, they render data attributes for the new optional `Timer.ssr.js` script, which ticks them in the browser and raises a `d20tek:timer-expired` DOM event at zero. `CountdownTimer` now shows the real remaining time on its first render (instead of `...` until the first tick), with the value in a `base-timer__display` span.
+* Fixed `LinkTile` for static SSR: it no longer renders a click handler when `Clicked` has none, and a failed image falls back to the initials avatar without relying on `@onerror`.
+* Changed `ResultAlert` to hide its close button when it renders without interactivity, since the button could never raise `OnDismiss`.
+* Added `IsInteractive` to `BaseComponent` (Core) for components that render differently without interactivity.
+* Added the D20Tek.FullSample.Ssr sample app (static SSR only) with a demo page for each SSR component.
+* Added unit tests for the new components and for the static-render behavior of `LinkTile` and `ResultAlert`.
+
+## Release v1.11.22
 * Updated the Microsoft.AspNetCore 10.0.x package references to 10.0.16.
 * Security: this update moves the transitive Microsoft.Extensions.Validation dependency to the patched 10.0.16 version, addressing the high-severity denial-of-service advisory GHSA-rqwp-67g9-2w53.
 

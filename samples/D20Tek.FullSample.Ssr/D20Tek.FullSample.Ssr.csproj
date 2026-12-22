@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponent.Core\D20Tek.BlazorComponent.Core.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Functionally\D20Tek.BlazorComponents.Functionally.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Markdown\D20Tek.BlazorComponents.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Menus\D20Tek.BlazorComponents.Menus.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Modal\D20Tek.BlazorComponents.Modal.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Pager\D20Tek.BlazorComponents.Pager.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Spinner\D20Tek.BlazorComponents.Spinner.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Tiles\D20Tek.BlazorComponents.Tiles.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Timer\D20Tek.BlazorComponents.Timer.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.TogglePanel\D20Tek.BlazorComponents.TogglePanel.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.ToggleSwitch\D20Tek.BlazorComponents.ToggleSwitch.csproj" />
+    <ProjectReference Include="..\..\src\D20Tek.BlazorComponents.Vertically\D20Tek.BlazorComponents.Vertically.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,98 @@
+.switch-input {
+    /* Theme tokens: the off track and focus ring follow currentColor, so light, dark, and custom themes work
+       without overrides. Consumers can override any of these variables (ToggleColor sets the on color). */
+    --switch-input-width: 2.25em;
+    --switch-input-height: 1.25em;
+    --switch-input-on-color: #0d6efd;
+    --switch-input-off-color: color-mix(in srgb, currentColor 30%, transparent);
+    --switch-input-thumb-color: #ffffff;
+    --switch-input-thumb-inset: 0.15em;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: inherit;
+}
+
+/* The native checkbox is restyled into a track, with the thumb drawn by ::before. */
+.switch-input__control {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: var(--switch-input-width);
+    height: var(--switch-input-height);
+    margin: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--switch-input-off-color);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+    .switch-input__control::before {
+        content: "";
+        position: absolute;
+        top: var(--switch-input-thumb-inset);
+        left: var(--switch-input-thumb-inset);
+        width: calc(var(--switch-input-height) - 2 * var(--switch-input-thumb-inset));
+        height: calc(var(--switch-input-height) - 2 * var(--switch-input-thumb-inset));
+        border-radius: 50%;
+        background-color: var(--switch-input-thumb-color);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        transition: transform 0.15s ease;
+    }
+
+    .switch-input__control:checked {
+        background-color: var(--switch-input-on-color);
+    }
+
+        .switch-input__control:checked::before {
+            transform: translateX(calc(var(--switch-input-width) - var(--switch-input-height)));
+        }
+
+    .switch-input__control:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
+    .switch-input__control:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+.switch-input__label {
+    cursor: pointer;
+}
+
+.switch-input__control:disabled ~ .switch-input__label {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switch-input__control,
+    .switch-input__control::before {
+        transition: none;
+    }
+}
+
+/* Size modifiers (shared with ToggleSwitch via ToggleSizeMetadata) scale the switch through font-size. */
+.toggle-xs {
+    font-size: x-small;
+}
+
+.toggle-sm {
+    font-size: small;
+}
+
+.toggle-md {
+    font-size: medium;
+}
+
+.toggle-lg {
+    font-size: x-large;
+}
+
+.toggle-xl {
+    font-size: xx-large;
+}

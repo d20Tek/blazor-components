@@ -1,0 +1,110 @@
+@page "/popover-menu"
+
+<PageTitle>Popover Menu</PageTitle>
+
+<h3>PopoverMenu</h3>
+<p>The <code>PopoverMenu</code> is a flyout menu of links built on the browser's Popover API: a trigger button with
+   <code>popovertarget</code> and a <code>popover="auto"</code> popup with <code>role="menu"</code>. The browser opens
+   and closes it, closes it on an outside click or <kbd>Esc</kbd>, keeps only one menu open at a time, and returns
+   focus to the trigger, so it needs no Blazor interactivity. It uses the same items and styles as
+   <code>FlyoutMenu</code>, but takes links, headers and separators only, since an action callback can't run in static
+   SSR. The optional <code>Menu.ssr.js</code> script adds arrow key, <kbd>Home</kbd>/<kbd>End</kbd> and type-ahead
+   navigation, closes the menu on <kbd>Tab</kbd>, and closes it when a link inside it starts navigation. Without the
+   script, <kbd>Tab</kbd> moves through the links.</p>
+
+<h5>Row actions</h5>
+<p>A kebab menu per row, built from <code>Items</code>. Each link navigates with a query string, and the menu is
+   closed after enhanced navigation.</p>
+<table class="table table-sm align-middle demo-surface">
+    <thead>
+        <tr><th>Title</th><th>Author</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var book in _books)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.Author</td>
+                <td class="text-end">
+                    <PopoverMenu Id="@($"book-menu-{book.Id}")" Items="RowItems(book)"
+                                 TriggerAriaLabel="@($"Actions for {book.Title}")" />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (!string.IsNullOrWhiteSpace(Action))
+{
+    <p id="action-result">Last action: <strong>@Action</strong>@if (Book is not null) { <text> on book <strong>@Book</strong></text> }</p>
+}
+
+<h5 class="mt-4">Account menu</h5>
+<p>A text <code>Trigger</code> with <code>MenuHeader</code>, <code>MenuLink</code> and <code>MenuSeparator</code> child
+   components, a disabled link, an external link that opens a new tab, and a destructive link.</p>
+<PopoverMenu Id="account-menu" Placement="MenuPlacement.BottomStart" TriggerAriaLabel="Account"
+             TriggerCssClass="btn btn-outline-primary btn-sm">
+    <Trigger>Account</Trigger>
+    <ChildContent>
+        <MenuHeader Label="Signed in as Example User" />
+        <MenuLink Label="Profile" Href="popover-menu?action=profile" Icon="oi oi-person" />
+        <MenuLink Label="Settings" Href="switch-input" Icon="oi oi-cog" />
+        <MenuLink Label="Billing" Href="popover-menu?action=billing" Icon="oi oi-credit-card" IsDisabled="true" />
+        <MenuLink Label="Blazor docs" Href="https://learn.microsoft.com/aspnet/core/blazor" Target="_blank"
+                  Icon="oi oi-external-link" />
+        <MenuSeparator />
+        <MenuLink Label="Sign out" Href="popover-menu?action=sign-out" Icon="oi oi-account-logout"
+                  IsDestructive="true" />
+    </ChildContent>
+</PopoverMenu>
+
+<h5 class="mt-4">Placements</h5>
+<p><code>Placement</code> maps to CSS <code>position-area</code>, and the menu flips when there isn't room.</p>
+<div class="d-flex flex-wrap align-items-center gap-4 demo-surface">
+    @foreach (var placement in _placements)
+    {
+        <div class="d-flex align-items-center gap-1">
+            <PopoverMenu Id="@($"placement-{placement}")" Placement="placement" Items="_placementItems"
+                         TriggerAriaLabel="@($"{placement} menu")" />
+            <span class="small">@placement</span>
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record DemoBook(int Id, string Title, string Author);
+
+    private static readonly DemoBook[] _books =
+    [
+        new(1, "The Hobbit", "J.R.R. Tolkien"),
+        new(2, "Dune", "Frank Herbert"),
+        new(3, "Neuromancer", "William Gibson"),
+    ];
+
+    private static readonly MenuPlacement[] _placements =
+        [MenuPlacement.BottomStart, MenuPlacement.BottomEnd, MenuPlacement.TopStart, MenuPlacement.RightStart];
+
+    private static readonly IReadOnlyList<IMenuEntry> _placementItems =
+    [
+        new MenuLinkItem { Label = "Home", Href = "" },
+        new MenuLinkItem { Label = "Link Pager", Href = "pager" },
+        new MenuLinkItem { Label = "Tiles", Href = "tiles" },
+    ];
+
+    [SupplyParameterFromQuery]
+    public string? Action { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Book { get; set; }
+
+    private static IReadOnlyList<IMenuEntry> RowItems(DemoBook book) =>
+    [
+        new MenuLinkItem { Label = "View", Href = $"popover-menu?action=view&book={book.Id}", Icon = "oi oi-eye" },
+        new MenuLinkItem { Label = "Edit", Href = $"popover-menu?action=edit&book={book.Id}", Icon = "oi oi-pencil" },
+        new MenuSeparatorItem(),
+        new MenuLinkItem
+        {
+            Label = "Delete", Href = $"popover-menu?action=delete&book={book.Id}", Icon = "oi oi-trash",
+            IsDestructive = true,
+        },
+    ];
+}

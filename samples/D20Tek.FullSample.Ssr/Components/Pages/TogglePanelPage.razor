@@ -1,0 +1,179 @@
+@page "/toggle-panel"
+@inject NavigationManager Navigation
+
+<PageTitle>Toggle Panel</PageTitle>
+
+<h3>TogglePanel Component</h3>
+<p>A collapsible panel component built entirely on the native HTML5 <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> elements.
+   No JavaScript required — click-to-toggle and keyboard accessibility are built into the browser, so the panel opens
+   and closes in static SSR too. <code>IsOpen</code> sets the starting state, but <code>IsOpenChanged</code> and
+   <code>OnToggle</code> don't fire, because static SSR has no event handlers.</p>
+<p>The parameters form is a GET form: choose values and select <strong>Apply</strong>, and the page renders again with
+   the values from the query string.</p>
+
+<div class="d-flex align-items-start component-container">
+    <div class="p-2 interactivity-card">
+        <h5>Parameters</h5>
+        <form method="get" action="toggle-panel" data-enhance>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <td><label for="option_summary" style="margin-right: 5px;">Summary</label></td>
+                        <td><input type="text" id="option_summary" name="summary" style="width: 150px;" value="@CurrentSummary"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_size" style="margin-right: 5px;">Size</label></td>
+                        <td>
+                            <select id="option_size" name="size">
+                                @foreach (var (value, label) in SampleOptions.Sizes)
+                                {
+                                    <option value="@value" selected="@(value == CurrentSize)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_is_open" style="margin-right: 5px;">IsOpen</label></td>
+                        <td><SwitchInput Id="option_is_open" Name="open" Checked="IsOpen ?? false" /></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_show_chevron" style="margin-right: 5px;">ShowChevron</label></td>
+                        <td><SwitchInput Id="option_show_chevron" Name="chevron" Checked="Chevron ?? true" /></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_visible" style="margin-right: 5px;">IsVisible</label></td>
+                        <td><SwitchInput Id="option_visible" Name="visible" Checked="Visible ?? true" /></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Apply</button>
+        </form>
+    </div>
+    <div class="p-2 flex-grow-1" id="options-demo">
+        <TogglePanel Summary="@CurrentSummary"
+                     Size="@CurrentSize"
+                     IsOpen="@(IsOpen ?? false)"
+                     ShowChevron="@(Chevron ?? true)"
+                     IsVisible="@(Visible ?? true)">
+            <p>This is the collapsible body content. Try adjusting the parameters on the left to see how the panel behaves.</p>
+            <p>You can also press <kbd>Enter</kbd> or <kbd>Space</kbd> on the focused header to toggle it without a mouse click.</p>
+        </TogglePanel>
+    </div>
+</div>
+
+<hr />
+
+<h4>Basic Usage</h4>
+<p>A simple panel with a text summary and body content.</p>
+<pre><code>&lt;TogglePanel Summary="Advanced Filters"&gt;
+    &lt;label&gt;&lt;input type="checkbox" /&gt; Show archived&lt;/label&gt;
+&lt;/TogglePanel&gt;</code></pre>
+
+<TogglePanel Summary="Advanced Filters" id="basic-panel">
+    <label><input type="checkbox" /> Show archived</label>
+</TogglePanel>
+
+<hr />
+
+<h4>Open by Default</h4>
+<p>Set <code>IsOpen="true"</code> to start the panel expanded.</p>
+
+<TogglePanel Summary="Open by Default" IsOpen="true">
+    <p>This panel is expanded on first render because <code>IsOpen="true"</code> was set.</p>
+</TogglePanel>
+
+<hr />
+
+<h4>Without Chevron</h4>
+<p>Set <code>ShowChevron="false"</code> to hide the right-justified arrow indicator.</p>
+
+<TogglePanel Summary="No Chevron Indicator" ShowChevron="false">
+    <p>The summary header has no chevron icon, using the browser's default disclosure marker instead.</p>
+</TogglePanel>
+
+<hr />
+
+<h4>Rich Summary Content</h4>
+<p>Use the <code>SummaryContent</code> render fragment for custom markup in the header.</p>
+
+<TogglePanel>
+    <SummaryContent>
+        <span>⚙️ Advanced Options</span>
+        <span class="badge bg-primary ms-2">3 active</span>
+    </SummaryContent>
+    <ChildContent>
+        <p>The summary header uses a custom render fragment with an emoji and a badge count.</p>
+    </ChildContent>
+</TogglePanel>
+
+<hr />
+
+<h4>Size Variants</h4>
+<p>The <code>Size</code> parameter controls the padding and font size of the summary header.</p>
+
+<TogglePanel Summary="Extra Small Panel" Size="Size.ExtraSmall"><p>Extra Small content.</p></TogglePanel>
+<TogglePanel Summary="Small Panel" Size="Size.Small"><p>Small content.</p></TogglePanel>
+<TogglePanel Summary="Medium Panel (Default)" Size="Size.Medium"><p>Medium content.</p></TogglePanel>
+<TogglePanel Summary="Large Panel" Size="Size.Large"><p>Large content.</p></TogglePanel>
+<TogglePanel Summary="Extra Large Panel" Size="Size.ExtraLarge"><p>Extra Large content.</p></TogglePanel>
+
+<hr />
+
+<h4>Starting State from the URL</h4>
+<p>The interactive sample keeps external state in sync with <code>@@bind-IsOpen</code>. In static SSR the panel can't
+   report its state back, but the server can choose the starting state, here from the <code>panelOpen</code> query
+   parameter.</p>
+<pre><code>&lt;TogglePanel Summary="URL Panel" IsOpen=@@PanelOpen&gt;</code></pre>
+
+<div class="mb-2" id="url-demo">
+    <TogglePanel Summary="URL Panel" IsOpen="@CurrentPanelOpen">
+        <p>This panel's starting state comes from the URL.</p>
+    </TogglePanel>
+</div>
+<p><strong>Rendered as:</strong> <span id="url-state">@(CurrentPanelOpen ? "Open" : "Closed")</span></p>
+<a id="toggle-url-panel" class="btn btn-sm btn-outline-secondary" href="@TogglePanelHref">
+    @(CurrentPanelOpen ? "Render closed" : "Render open")
+</a>
+
+<hr />
+
+<h4>Multiple Panels (Accordion-style)</h4>
+<p>Stack multiple panels for an accordion-like experience. Each panel manages its own state independently.</p>
+
+<TogglePanel Summary="Section 1 — Introduction">
+    <p>This is the content for Section 1. The native <code>&lt;details&gt;</code> element means each panel operates completely independently.</p>
+</TogglePanel>
+<TogglePanel Summary="Section 2 — Details">
+    <p>This is the content for Section 2. Opening this panel does not close the others.</p>
+</TogglePanel>
+<TogglePanel Summary="Section 3 — Summary">
+    <p>This is the content for Section 3.</p>
+</TogglePanel>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Summary { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public string? SizeValue { get; set; }
+
+    [SupplyParameterFromQuery(Name = "open")]
+    public bool? IsOpen { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Chevron { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Visible { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? PanelOpen { get; set; }
+
+    private string CurrentSummary => Summary ?? "Interactive Panel";
+
+    private Size CurrentSize => SampleOptions.ParseEnum(SizeValue, Size.Medium);
+
+    private bool CurrentPanelOpen => PanelOpen ?? false;
+
+    private string TogglePanelHref => Navigation.GetUriWithQueryParameter("panelOpen", !CurrentPanelOpen);
+}

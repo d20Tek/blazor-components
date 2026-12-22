@@ -53,6 +53,14 @@ public abstract class TileBase : BaseComponent
 
     internal string AriaLabel => string.IsNullOrWhiteSpace(Title) ? Initials : Title;
 
+    // Quoted CSS url(): escape backslashes and quotes, and drop newlines, so the value can't end the declaration.
+    internal string ImageBackgroundStyle =>
+        $"background-image: url(\"{(ImageUrl ?? string.Empty)
+            .Replace("\\", "\\\\")
+            .Replace("\"", "\\\"")
+            .Replace("\r", string.Empty)
+            .Replace("\n", string.Empty)}\");";
+
     internal string? RootCssClass => CssClass;
 
     internal string? RootCssStyles => CssStyles;

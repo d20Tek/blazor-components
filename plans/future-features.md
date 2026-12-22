@@ -315,3 +315,94 @@ sub-components so developers can build their own pager layout from the individua
 
 ## Theme Manager
 - See the full feature requirements in the [plans/theme-manager.md](./theme-manager.md) file.
+
+## CopyButton
+
+A button that copies text to the clipboard with no Blazor interactivity, so it works the same in
+static SSR, enhanced navigation and interactive render modes. Suggested by the TomeShelf project,
+where `data-copy` buttons are used for share links. Useful for share links, API keys and code
+snippets.
+
+### Package & Project
+- New project **`D20Tek.BlazorComponents.Clipboard`** (`Microsoft.NET.Sdk.Razor`, multi-target
+  `net9.0;net10.0`), root namespace `D20Tek.BlazorComponents`. Not in Core: Core is a plain
+  `Microsoft.NET.Sdk` library of shared base types, and every package depends on it, so a
+  component plus static JS asset there would ship to every consumer.
+- Static asset `wwwroot/CopyButton.js`; document the `<script>` requirement in the README setup
+  section (like `Menu.ssr.js` / `Modal.ssr.js`).
+
+### Public API (sketch)
+- `<CopyButton Text="..." SelectTarget="..." StatusTarget="..." />`
+- `Text` (string, required) - rendered as `data-copy`.
+- `SelectTarget` (string?) - id of an element whose text is selected when copying fails
+  (`data-copy-select`), so the user can copy by hand.
+- `StatusTarget` (string?) - id of a polite live region (`data-copy-status`) that announces
+  success/failure; optionally the component renders its own visually hidden `aria-live="polite"`
+  region when none is supplied.
+- `ChildContent` / label text, `CopiedText` / `FailedText` messages.
+- Inherited: `IsVisible`, `RemainingAttributes`.
+
+### Behavior
+- Script attaches one delegated `document` click listener (guarded against double init, like
+  `markdown-copy.js`), so it survives enhanced navigation and interactive re-renders.
+- Uses `navigator.clipboard.writeText`; on failure (non-secure context, permission denied) select
+  the `SelectTarget` element's text and announce the fallback. Clipboard is only available on
+  HTTPS/localhost, so the fallback path is a real case, not an edge case.
+- Progressive enhancement: render the button with the `hidden` attribute and let the script
+  remove it, so non-JS users never see a dead button. Do **not** depend on the app adding a `js`
+  class to `<html>` (the TomeShelf approach) - that is a global contract a library should not
+  impose.
+- Transient "copied" state class + title change, reset after a timeout.
+
+### Follow-ups
+- Consider having `MarkdownView` reuse the shared script so its code-block copy button gains the
+  fallback and live-region announcement (today `markdown-copy.js` fails silently).
+- Tests (bUnit): data attributes rendered, `hidden` initial state, live region rendering.
+- `.All` meta-package, `release.yml` (both feeds), Wasm + SSR sample pages, README, ReleaseNotes.
+
+## Navigation package: Breadcrumbs + LinkPills
+
+Link-based navigation components that need no interactivity, so they work in static SSR and
+interactive modes. Suggested by the TomeShelf project, which repeats the same inline breadcrumb
+markup on nine pages and uses a `PillRow` for categories, lines, settings and editions.
+
+### Package & Project
+- New project **`D20Tek.BlazorComponents.Navigation`** (`Microsoft.NET.Sdk.Razor`, multi-target
+  `net9.0;net10.0`), root namespace `D20Tek.BlazorComponents`, isolated/scoped CSS (no consumer
+  `<link>` required). Kept separate from `Menus`, which is about popup/flyout menus.
+
+### Breadcrumbs
+- `<Breadcrumbs Items="..." />` where each item is `(Text, Href?)`; the last item (or any item
+  without `Href`) renders as `<span aria-current="page">`.
+- Markup follows the WAI-ARIA breadcrumb pattern: `<nav aria-label="Breadcrumb">` wrapping an
+  `<ol>`; separators drawn with CSS (`li + li::before`, customizable via a CSS custom property)
+  rather than literal `›` text, so screen readers don't read them.
+- `AriaLabel` parameter (default "Breadcrumb").
+- Opt-in `EmitStructuredData` emits schema.org `BreadcrumbList` JSON-LD for SEO:
+  - Razor components can't contain `<script>` tags, so emit via `<HeadContent>` (works with
+    `HeadOutlet` in SSR) as a `MarkupString`.
+  - schema.org expects absolute URLs - resolve hrefs with `NavigationManager.ToAbsoluteUri`.
+  - JSON-encode item names safely (System.Text.Json) to avoid script injection.
+
+### LinkPills
+- A labelled row of links with optional counts and `aria-current` on the selected item; same
+  `Link*` family as `LinkPager`, `LinkTile` and `OffsetLinkPager`.
+- Items: `(Text, Href, Count?, IsCurrent)`; `Label` (string?) rendered as the row's visible label
+  and referenced via `aria-labelledby`.
+- Optional `Id` parameter; when omitted, generate a unique id rather than deriving it from
+  `Label` (TomeShelf's `Label.ToLowerInvariant()` breaks on labels with spaces and on duplicate
+  labels).
+- Wraps on narrow widths; `Size` via Core enum if consistent with other components.
+
+### FilterChips (deferred)
+- Variant of LinkPills for faceted navigation without forms, where each chip is a link that
+  removes its filter (TomeShelf `/books`). Removable style with a `×` and an accessible label
+  such as "Remove filter: X"; the app supplies each chip's removal `Href`.
+- Could be a mode on `LinkPills` or a separate component - decide when built.
+- **Promotion trigger:** a second consumer needs form-free filter chips, or an actual user
+  request arrives.
+
+### Follow-ups
+- Tests (bUnit): markup/ARIA structure, `aria-current` placement, JSON-LD content and absolute
+  URLs, id generation and override.
+- `.All` meta-package, `release.yml` (both feeds), Wasm + SSR sample pages, README, ReleaseNotes.

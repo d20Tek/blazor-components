@@ -1,0 +1,104 @@
+@page "/popover-panel"
+
+<PageTitle>Popover Panel</PageTitle>
+
+<h3>PopoverPanel</h3>
+<p>The <code>PopoverPanel</code> is a disclosure built on the browser's Popover API: a trigger button with
+   <code>popovertarget</code> and a <code>popover="auto"</code> panel that holds any content, such as navigation links
+   and a search form. The browser opens and closes it, closes it on an outside click or <kbd>Esc</kbd>, and returns
+   focus to the trigger, so it needs no Blazor interactivity. CSS anchor positioning places it. The optional
+   <code>Menu.ssr.js</code> script closes the panel when a link or form inside it starts navigation, and after
+   enhanced navigation.</p>
+
+<h5>Site header</h5>
+<p>A typical site header. On wide screens the links and search sit inline; below
+   64rem they move into a full-width <code>PopoverPanel</code> anchored to the header (<code>AnchorName</code> and
+   <code>FullWidth</code>) with custom open and close icons. Narrow the window to see the switch. The <strong>?</strong>
+   button opens a <code>StaticDialog</code> help dialog.</p>
+
+<header class="demo-site-header">
+    <a class="demo-brand" href="popover-panel">Example Site</a>
+    <nav class="demo-site-nav" aria-label="Demo site">
+        <a href="pager">Products</a>
+        <a href="tiles">Gallery</a>
+        <a href="switch-input">Settings</a>
+    </nav>
+    <form class="demo-site-search" method="get" action="popover-panel" role="search" data-enhance>
+        <label class="visually-hidden" for="demo-search-q">Search the site</label>
+        <input id="demo-search-q" name="q" type="search" placeholder="Search" class="form-control form-control-sm" />
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+    </form>
+    <DialogTrigger DialogId="demo-site-help" class="demo-help-button" aria-label="Help">?</DialogTrigger>
+    <PopoverPanel class="demo-site-menu" Id="demo-site-menu" AnchorName="demo-site-header" FullWidth="true">
+        <OpenIcon><span class="oi oi-menu"></span></OpenIcon>
+        <CloseIcon><span class="oi oi-x"></span></CloseIcon>
+        <ChildContent>
+            <form class="demo-menu-search" method="get" action="popover-panel" role="search" data-enhance>
+                <label class="visually-hidden" for="demo-menu-q">Search the site</label>
+                <input id="demo-menu-q" name="q" type="search" placeholder="Search" class="form-control form-control-sm" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+            </form>
+            <nav class="demo-menu-links" aria-label="Demo site menu">
+                <a href="pager">Products</a>
+                <a href="tiles">Gallery</a>
+                <a href="switch-input">Settings</a>
+            </nav>
+        </ChildContent>
+    </PopoverPanel>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(Q))
+{
+    <p class="mt-2" id="search-result">Searched for: <strong>@Q</strong></p>
+}
+
+<StaticDialog Id="demo-site-help" Title="Help: Example Site" LightDismiss="true">
+    <ChildContent>
+        <p>Use the search box in the header to find content. The <strong>Products</strong> page lists every
+           item, and the <strong>Gallery</strong> shows them as tiles.</p>
+    </ChildContent>
+    <FooterContent>
+        <a href="static-dialog" class="btn btn-link btn-sm">More about StaticDialog</a>
+    </FooterContent>
+</StaticDialog>
+
+<h5 class="mt-4">Placements</h5>
+<p>Icon triggers with the built-in hamburger and close icons. <code>Placement</code> maps to CSS
+   <code>position-area</code>, and the panel flips when there isn't room.</p>
+<div class="d-flex flex-wrap align-items-center gap-4 demo-surface">
+    @foreach (var placement in _placements)
+    {
+        <div class="d-flex align-items-center gap-1">
+            <PopoverPanel Id="@($"placement-{placement}")" Placement="placement" TriggerAriaLabel="@($"{placement} panel")">
+                <strong>@placement</strong>
+                <p class="mb-0 small">Anchored to its trigger.</p>
+            </PopoverPanel>
+            <span class="small">@placement</span>
+        </div>
+    }
+</div>
+
+<h5 class="mt-4">Custom trigger and form content</h5>
+<p>A text <code>Trigger</code> with a GET filter form inside the panel. Submitting the form closes the panel.</p>
+<PopoverPanel Id="filter-panel" Placement="MenuPlacement.BottomStart" TriggerAriaLabel="@null"
+              TriggerCssClass="btn btn-outline-primary btn-sm">
+    <Trigger>Filters</Trigger>
+    <ChildContent>
+        <form method="get" action="popover-panel" data-enhance class="d-flex flex-column gap-2">
+            <SwitchInput Name="inStock" Checked="InStock" Label="In stock only" />
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        </form>
+    </ChildContent>
+</PopoverPanel>
+<span class="ms-2 small" id="filter-result">In stock only: <strong>@InStock</strong></span>
+
+@code {
+    private static readonly MenuPlacement[] _placements =
+        [MenuPlacement.BottomStart, MenuPlacement.BottomEnd, MenuPlacement.TopStart, MenuPlacement.RightStart];
+
+    [SupplyParameterFromQuery]
+    public string? Q { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool InStock { get; set; }
+}

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Description>A content-agnostic Blazor pagination component. The Pager renders first/previous/numbered/next/last controls, an optional "page X of Y" description, and an optional page-size selector. It uses theme-agnostic scoped CSS (light/dark/custom) and a MudBlazor-style windowed page list that collapses responsively based on its container width.</Description>
+    <Description>A content-agnostic Blazor pagination component. The Pager renders first/previous/numbered/next/last controls, an optional "page X of Y" description, and an optional page-size selector. It uses theme-agnostic scoped CSS (light/dark/custom) and a MudBlazor-style windowed page list that collapses responsively based on its container width. LinkPager renders the same controls as links with the page in the query string, for static server-side rendering.</Description>
     <PackageTags>Blazor .NET Components WebAssembly Pager Pagination Paging</PackageTags>
   </PropertyGroup>
 

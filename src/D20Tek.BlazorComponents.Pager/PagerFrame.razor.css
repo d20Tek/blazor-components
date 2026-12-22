@@ -61,10 +61,12 @@
     color: inherit;
     font: inherit;
     line-height: 1;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.pager__button:hover:not(:disabled) {
+/* LinkPager renders links; an unavailable link control is marked aria-disabled instead of disabled. */
+.pager__button:hover:not(:disabled):not([aria-disabled="true"]) {
     background: var(--pager-hover-bg);
 }
 
@@ -73,7 +75,8 @@
     outline-offset: 2px;
 }
 
-.pager__button:disabled {
+.pager__button:disabled,
+.pager__button[aria-disabled="true"] {
     opacity: var(--pager-disabled-opacity);
     cursor: default;
 }
@@ -116,6 +119,31 @@
 .pager__page-size-select option {
     background: var(--pager-select-bg, canvas);
     color: var(--pager-select-color, canvastext);
+}
+
+/* LinkPager renders the page sizes as links instead of a select. */
+.pager__page-size-option {
+    padding: 0.25rem 0.375rem;
+    border: 1px solid transparent;
+    border-radius: var(--pager-radius);
+    color: inherit;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.pager__page-size-option:hover {
+    background: var(--pager-hover-bg);
+}
+
+.pager__page-size-option:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.pager__page-size-option--active {
+    background: var(--pager-active-bg);
+    border-color: var(--pager-active-border-color);
+    font-weight: 600;
 }
 
 /* Compact "X / Y" indicator only appears at the smallest breakpoint. */

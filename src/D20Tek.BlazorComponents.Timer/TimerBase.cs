@@ -18,7 +18,16 @@ public abstract class TimerBase : BaseComponent, IDisposable
 
     public bool IsDisposed { get; private set; }
 
+    internal bool IsTicking => _timer is not null;
+
     public TimerBase() => Size = Size.Medium;
+
+    // Without interactivity the server can't re-render, so static SSR renders data-* attributes instead and the
+    // optional Timer.ssr.js ticks the timer in the browser.
+    protected IReadOnlyDictionary<string, object> ElementAttributes =>
+        IsInteractive ? RemainingAttributes : MergeScriptAttributes();
+
+    protected virtual IReadOnlyDictionary<string, object> ScriptAttributes => new Dictionary<string, object>();
 
     protected override void OnInitialized()
     {
@@ -26,7 +35,10 @@ public abstract class TimerBase : BaseComponent, IDisposable
 
         ResetTimer();
         InitializeTime();
-        _timer = new Sys.Timer(OnTimerChanged, null, _millisecondsPerSec, _millisecondsPerSec);
+        if (IsInteractive)
+        {
+            _timer = new Sys.Timer(OnTimerChanged, null, _millisecondsPerSec, _millisecondsPerSec);
+        }
     }
 
     public void ResetTimer()
@@ -52,6 +64,17 @@ public abstract class TimerBase : BaseComponent, IDisposable
         }
 
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    private Dictionary<string, object> MergeScriptAttributes()
+    {
+        var attributes = new Dictionary<string, object>(RemainingAttributes);
+        foreach (var (name, value) in ScriptAttributes)
+        {
+            attributes[name] = value;
+        }
+
+        return attributes;
     }
 
     protected virtual void Dispose(bool disposing)

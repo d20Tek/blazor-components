@@ -1,0 +1,56 @@
+@page "/"
+
+<PageTitle>d20Tek Components SSR Sample</PageTitle>
+
+<h1>d20Tek Blazor Components: Static SSR</h1>
+
+<p>
+    This sample runs as a static server-side rendered Blazor app: no interactive render mode, no circuit and no
+    WebAssembly. Pages render on the server, and enhanced navigation and form handling come from
+    <code>blazor.web.js</code>. The top bar shows the active renderer, so you can confirm every page renders
+    statically.
+</p>
+
+<h3>Components</h3>
+<div class="component-grid">
+    <LinkTile Size="Size.Small" Href="content-spinner" Title="Content Spinner" IconCssClass="oi oi-reload"
+              Description="Overlay a spinner while content loads." />
+    <LinkTile Size="Size.Small" Href="countdown-timer" Title="Countdown Timer" IconCssClass="oi oi-timer"
+              Description="Count down to a target time or duration." />
+    <LinkTile Size="Size.Small" Href="pager" Title="Link Pager" IconCssClass="oi oi-list-rich"
+              Description="Paginate with links and the query string." />
+    <LinkTile Size="Size.Small" Href="markdown-view" Title="Markdown View" IconCssClass="oi oi-excerpt"
+              Description="Render markdown text as HTML content." />
+    <LinkTile Size="Size.Small" Href="offset-link-pager" Title="Offset Link Pager" IconCssClass="oi oi-list"
+              Description="Page a PageOf&lt;T&gt; result with links." />
+    <LinkTile Size="Size.Small" Href="popover-menu" Title="Popover Menu" IconCssClass="oi oi-ellipses"
+              Description="Link menus built on the Popover API." />
+    <LinkTile Size="Size.Small" Href="popover-panel" Title="Popover Panel" IconCssClass="oi oi-menu"
+              Description="Popover panels for navigation and search." />
+    <LinkTile Size="Size.Small" Href="result-alert" Title="Result Alert" IconCssClass="oi oi-check"
+              Description="Show success and error result alerts." />
+    <LinkTile Size="Size.Small" Href="result-validator" Title="Result Validator" IconCssClass="oi oi-task"
+              Description="Map result errors into a posted form." />
+    <LinkTile Size="Size.Small" Href="result-view" Title="Result View" IconCssClass="oi oi-eye"
+              Description="Render result outcomes with tailored views." />
+    <LinkTile Size="Size.Small" Href="span-timer" Title="Span Timer" IconCssClass="oi oi-timer"
+              Description="Track elapsed time over a span." />
+    <LinkTile Size="Size.Small" Href="spinners" Title="Spinner" IconCssClass="oi oi-reload"
+              Description="Show animated loading indicators." />
+    <LinkTile Size="Size.Small" Href="static-dialog" Title="Static Dialog" IconCssClass="oi oi-browser"
+              Description="Native dialogs with optional posted forms." />
+    <LinkTile Size="Size.Small" Href="switch-input" Title="Switch Input" IconCssClass="oi oi-transfer"
+              Description="Switch-styled checkboxes for forms." />
+    <LinkTile Size="Size.Small" Href="tiles" Title="Tiles" IconCssClass="oi oi-grid-three-up"
+              Description="Container-agnostic cards for lists and grids." />
+    <LinkTile Size="Size.Small" Href="timer" Title="Timer" IconCssClass="oi oi-timer"
+              Description="Display a live-updating time value." />
+    <LinkTile Size="Size.Small" Href="toggle-panel" Title="Toggle Panel" IconCssClass="oi oi-caret-right"
+              Description="Expand and collapse content sections." />
+</div>
+
+<p>
+    The other components need an interactive render mode. The
+    <a href="https://github.com/d20Tek/blazor-components#static-ssr-support">README</a> has the full static SSR
+    compatibility table.
+</p>

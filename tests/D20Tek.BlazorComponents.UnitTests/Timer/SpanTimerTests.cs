@@ -7,7 +7,7 @@ public class SpanTimerTests
     public void DefaultRender()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<SpanTimer>();
@@ -41,7 +41,7 @@ public class SpanTimerTests
     public void Render_WithMinuteSpan()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<SpanTimer>(parameters => 
@@ -76,7 +76,7 @@ public class SpanTimerTests
     public void Render_WithHourSpan()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var span = new TimeSpan(1, 10, 13);
 
         // act
@@ -114,7 +114,7 @@ public class SpanTimerTests
     public void SetOutOfRangeDurationSpan()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<SpanTimer>();
 
         // act - assert

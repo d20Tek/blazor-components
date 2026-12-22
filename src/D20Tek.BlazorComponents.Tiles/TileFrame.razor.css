@@ -83,6 +83,7 @@
 }
 
 .tile-media {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -96,6 +97,16 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* Static SSR: the image is a background covering the avatar rendered beneath it. A background that fails to load
+   draws nothing, so the avatar shows through. */
+.tile-image-overlay {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 
 .tile-avatar {

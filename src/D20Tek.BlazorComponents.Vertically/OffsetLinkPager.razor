@@ -1,0 +1,22 @@
+@typeparam T
+@inherits ComponentBase
+
+@if (IsVisible)
+{
+    <LinkPager @attributes="@RemainingAttributes"
+               CurrentPage="@CurrentPage"
+               PageSize="@PageSize"
+               TotalItems="@TotalItems"
+               PageParameterName="@PageParameterName"
+               PageSizeParameterName="@PageSizeParameterName"
+               HrefBuilder="@HrefBuilder"
+               ShowNumbers="@ShowNumbers"
+               ShowFirstLast="@ShowFirstLast"
+               ShowDescription="@ShowDescription"
+               ShowPageSizeSelector="@ShowPageSizeSelector"
+               PageSizeOptions="@PageSizeOptions"
+               BoundaryCount="@BoundaryCount"
+               MiddleCount="@MiddleCount"
+               DisableResponsive="@DisableResponsive"
+               Size="@Size" />
+}

@@ -1,0 +1,102 @@
+@* The parameter rows shared by the Timer and SpanTimer pages: GET form inputs that replace the Wasm sample's
+   @bind-driven panel. The page reads the values back with [SupplyParameterFromQuery]. *@
+<table class="table table-sm mb-0">
+    <tbody>
+        <tr>
+            <td><label for="option_duration" style="margin-right: 5px;">TimerDuration</label></td>
+            <td>
+                <select id="option_duration" name="duration">
+                    @foreach (var (seconds, label) in Durations)
+                    {
+                        <option value="@seconds" selected="@(seconds == Duration)">@label</option>
+                    }
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="option_expiration" style="margin-right: 5px;">ExpirationMessage</label></td>
+            <td><input type="text" id="option_expiration" name="expiration" style="width: 150px;" value="@ExpirationMessage"></td>
+        </tr>
+        <tr>
+            <td><label for="option_warning_threshold" style="margin-right: 5px;">WarningThreshold</label></td>
+            <td><input type="number" min="1" max="300" id="option_warning_threshold" name="warning" style="width: 150px;" value="@WarningThreshold"></td>
+        </tr>
+        <tr>
+            <td><label for="option_alert_threshold" style="margin-right: 5px;">AlertThreshold</label></td>
+            <td><input type="number" min="1" max="300" id="option_alert_threshold" name="alert" style="width: 150px;" value="@AlertThreshold"></td>
+        </tr>
+        <tr>
+            <td><label for="option_remaining_color" style="margin-right: 5px;">RemainingTimeColor</label></td>
+            <td><input type="text" id="option_remaining_color" name="remainingColor" style="width: 150px;" value="@RemainingColor"></td>
+        </tr>
+        <tr>
+            <td><label for="option_warning_color" style="margin-right: 5px;">WarningTimeColor</label></td>
+            <td><input type="text" id="option_warning_color" name="warningColor" style="width: 150px;" value="@WarningColor"></td>
+        </tr>
+        <tr>
+            <td><label for="option_alert_color" style="margin-right: 5px;">AlertTimeColor</label></td>
+            <td><input type="text" id="option_alert_color" name="alertColor" style="width: 150px;" value="@AlertColor"></td>
+        </tr>
+        <tr>
+            <td><label for="option_elapsed_color" style="margin-right: 5px;">ElapsedTimeColor</label></td>
+            <td><input type="text" id="option_elapsed_color" name="elapsedColor" style="width: 150px;" value="@ElapsedColor"></td>
+        </tr>
+        <tr>
+            <td><label for="option_size" style="margin-right: 5px;">Size</label></td>
+            <td>
+                <select id="option_size" name="size">
+                    @foreach (var (value, label) in SampleOptions.Sizes)
+                    {
+                        <option value="@value" selected="@(value == Size)">@label</option>
+                    }
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="option_visible" style="margin-right: 5px;">IsVisible</label></td>
+            <td><SwitchInput Id="option_visible" Name="visible" Checked="IsVisible" Label="@(IsVisible ? "(visible)" : "(hidden)")" /></td>
+        </tr>
+    </tbody>
+</table>
+
+@code {
+    public static readonly (int Seconds, string Label)[] Durations =
+        [(10, "10 sec"), (30, "30 sec"), (60, "1 min"), (120, "2 min"), (300, "5 min")];
+
+    [Parameter]
+    public int Duration { get; set; }
+
+    [Parameter]
+    public string ExpirationMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public int WarningThreshold { get; set; }
+
+    [Parameter]
+    public int AlertThreshold { get; set; }
+
+    [Parameter]
+    public string RemainingColor { get; set; } = string.Empty;
+
+    [Parameter]
+    public string WarningColor { get; set; } = string.Empty;
+
+    [Parameter]
+    public string AlertColor { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ElapsedColor { get; set; } = string.Empty;
+
+    [Parameter]
+    public Size Size { get; set; }
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    // Query values come from the URL, so keep them to the form's choices and ranges.
+    public static int ValidDuration(int? seconds) =>
+        seconds is int value && Durations.Any(d => d.Seconds == value) ? value : 30;
+
+    public static int ValidThreshold(int? seconds, int fallback) =>
+        seconds is int value ? Math.Clamp(value, 1, 300) : fallback;
+}

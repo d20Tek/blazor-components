@@ -11,6 +11,7 @@ separate `PackageReference` for each one.
 
 - `D20Tek.BlazorComponents.Functionally`
 - `D20Tek.BlazorComponents.Markdown`
+- `D20Tek.BlazorComponents.Menus`
 - `D20Tek.BlazorComponents.Modal`
 - `D20Tek.BlazorComponents.Pager`
 - `D20Tek.BlazorComponents.Spinner`

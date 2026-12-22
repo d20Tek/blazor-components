@@ -1,0 +1,123 @@
+@namespace D20Tek.BlazorComponents
+@inherits ComponentBase
+
+@if (Owner.IsVisible)
+{
+    var window = Owner.Window;
+
+    <nav @attributes="@Owner.RemainingAttributes" role="navigation" aria-label="pagination"
+         class="@Owner.RootCssClass" style="@Owner.RootCssStyles">
+
+        @if (Owner.ShowDescription)
+        {
+            <div class="pager__description">Page @Owner.CurrentPage of @Math.Max(1, Owner.TotalPages)</div>
+        }
+
+        <div class="pager__controls">
+            @if (Owner.ShowFirstLast)
+            {
+                @Control("pager__button pager__first", Owner.FirstLabel, null, 1, window.HasFirstPage, _first)
+            }
+
+            @Control("pager__button pager__prev", Owner.PreviousLabel, null, Owner.CurrentPage - 1, window.HasPreviousPage, _previous)
+
+            @if (Owner.ShowNumbers)
+            {
+                <ol class="pager__pages">
+                    @{
+                        var previous = 0;
+                    }
+                    @foreach (var page in window.Pages)
+                    {
+                        if (previous > 0 && page - previous > 1)
+                        {
+                            <li class="pager__ellipsis" aria-hidden="true">&hellip;</li>
+                        }
+
+                        var isCurrent = page == Owner.CurrentPage;
+                        var cssClass = isCurrent ? "pager__button pager__page pager__page--active" : "pager__button pager__page";
+                        <li class="pager__page-item">
+                            @Control(cssClass, $"Page {page}", isCurrent ? "page" : null, page, true, (MarkupString)page.ToString())
+                        </li>
+
+                        previous = page;
+                    }
+                </ol>
+            }
+
+            @Control("pager__button pager__next", Owner.NextLabel, null, Owner.CurrentPage + 1, window.HasNextPage, _next)
+
+            @if (Owner.ShowFirstLast)
+            {
+                @Control("pager__button pager__last", Owner.LastLabel, null, Owner.TotalPages, window.HasLastPage, _last)
+            }
+
+            <div class="pager__compact" aria-hidden="true">@Owner.CurrentPage / @Math.Max(1, Owner.TotalPages)</div>
+        </div>
+
+        @if (Owner.ShowPageSizeSelector)
+        {
+            @if (Links is null)
+            {
+                <label class="pager__page-size">
+                    <span class="pager__page-size-label">@Owner.PageSizeLabel</span>
+                    <select class="pager__page-size-select" value="@Owner.PageSize" @onchange="Buttons.OnPageSizeChangedAsync">
+                        @foreach (var option in Owner.PageSizeOptions)
+                        {
+                            <option value="@option" selected="@(option == Owner.PageSize)">@option</option>
+                        }
+                    </select>
+                </label>
+            }
+            else
+            {
+                <div class="pager__page-size">
+                    <span class="pager__page-size-label">@Owner.PageSizeLabel</span>
+                    @foreach (var option in Owner.PageSizeOptions)
+                    {
+                        var isActive = option == Owner.PageSize;
+                        <a class="@(isActive ? "pager__page-size-option pager__page-size-option--active" : "pager__page-size-option")"
+                           aria-current="@(isActive ? "true" : null)" href="@Links.GetPageSizeHref(option)">@option</a>
+                    }
+                </div>
+            }
+        }
+    </nav>
+}
+
+@code {
+    private static readonly MarkupString _first = new("&laquo;");
+    private static readonly MarkupString _previous = new("&lsaquo;");
+    private static readonly MarkupString _next = new("&rsaquo;");
+    private static readonly MarkupString _last = new("&raquo;");
+
+    [Parameter, EditorRequired]
+    public PagerBase Owner { get; set; } = default!;
+
+    // PagerBase can only be derived in this assembly, so the owner is either a LinkPager or a Pager.
+    private LinkPager? Links => Owner as LinkPager;
+
+    private Pager Buttons => (Pager)Owner;
+
+    // Pager renders buttons with click handlers. LinkPager renders links, and an unavailable control (e.g. Previous
+    // on the first page) as a link with no href and aria-disabled, since links can't be disabled.
+    private RenderFragment Control(
+        string cssClass, string ariaLabel, string? ariaCurrent, int target, bool enabled, MarkupString content) =>
+        __builder =>
+        {
+            @if (Links is null)
+            {
+                <button type="button" class="@cssClass" aria-current="@ariaCurrent" aria-label="@ariaLabel"
+                        disabled="@(!enabled)" @onclick="() => Buttons.GoToPageAsync(target)">@content</button>
+            }
+            else if (enabled)
+            {
+                <a class="@cssClass" aria-current="@ariaCurrent" aria-label="@ariaLabel"
+                   href="@Links.GetPageHref(target)">@content</a>
+            }
+            else
+            {
+                <a class="@cssClass" role="link" aria-label="@ariaLabel" aria-disabled="true">@content</a>
+            }
+        };
+}

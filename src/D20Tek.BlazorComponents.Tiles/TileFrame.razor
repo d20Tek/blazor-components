@@ -7,7 +7,7 @@
     {
         <a class="@Owner.RootCssClass" style="@Owner.RootCssStyles" href="@Owner.ResolvedHref"
            target="@Owner.ResolvedTarget" rel="@Rel" aria-label="@Owner.AriaLabel"
-           @attributes="@Owner.RemainingAttributes" @onclick="Owner.OnClickedAsync">
+           @attributes="@Owner.RemainingAttributes" @onclick="ClickHandler">
             @Body
         </a>
     }
@@ -15,7 +15,7 @@
     {
         <button type="button" class="@Owner.RootCssClass" style="@Owner.RootCssStyles"
                 aria-label="@Owner.AriaLabel" @attributes="@Owner.RemainingAttributes"
-                @onclick="Owner.OnClickedAsync">
+                @onclick="ClickHandler">
             @Body
         </button>
     }
@@ -32,12 +32,34 @@
              ? null
              : (Owner.ResolvedTarget == "_blank" ? "noopener noreferrer" : null);
 
+    // No handler is attached without a Clicked delegate, so static SSR output carries no dead onclick.
+    private EventCallback<MouseEventArgs> ClickHandler =>
+        Owner.Clicked.HasDelegate ? EventCallback.Factory.Create<MouseEventArgs>(this, Owner.OnClickedAsync) : default;
+
+    private RenderFragment Avatar => __builder =>
+    {
+        <span class="tile-avatar" style="background-color: @Owner.AbbreviationBackground;" aria-hidden="true">
+            @Owner.Initials
+        </span>
+    };
+
     private RenderFragment Body => __builder =>
     {
         <div class="tile-media">
             @if (Owner.HasImage)
             {
-                <img class="tile-image" src="@Owner.ImageUrl" alt="@Owner.Title" @onerror="Owner.OnImageError" />
+                @if (RendererInfo.IsInteractive)
+                {
+                    <img class="tile-image" src="@Owner.ImageUrl" alt="@Owner.Title" @onerror="Owner.OnImageError" />
+                }
+                else
+                {
+                    @* Static SSR has no onerror handler, so the image is a background layered over the avatar: a
+                       background that fails to load draws nothing (unlike a broken <img>), and the avatar shows
+                       through. The tile's aria-label already names it. *@
+                    @Avatar
+                    <span class="tile-image-overlay" style="@Owner.ImageBackgroundStyle" aria-hidden="true"></span>
+                }
             }
             else if (Owner.HasIcon)
             {
@@ -45,9 +67,7 @@
             }
             else
             {
-                <span class="tile-avatar" style="background-color: @Owner.AbbreviationBackground;" aria-hidden="true">
-                    @Owner.Initials
-                </span>
+                @Avatar
             }
         </div>
         <div class="tile-body">

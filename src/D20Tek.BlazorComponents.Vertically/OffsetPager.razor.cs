@@ -41,11 +41,11 @@ public partial class OffsetPager<T> : ComponentBase
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object> RemainingAttributes { get; set; } = [];
 
-    private int CurrentPage => Page?.PageNumber ?? 1;
+    private int CurrentPage => OffsetPageMetrics.CurrentPage(Page);
 
-    private int PageSize => Page?.PageSize ?? (PageSizeOptions.Count > 0 ? PageSizeOptions[0] : 10);
+    private int PageSize => OffsetPageMetrics.PageSize(Page, PageSizeOptions);
 
-    private int TotalItems => Page is null ? 0 : (int)Math.Min(int.MaxValue, Page.TotalCount);
+    private int TotalItems => OffsetPageMetrics.TotalItems(Page);
 
     private Task OnCurrentPageChangedAsync(int pageNumber) =>
         OnPageQuery.InvokeAsync(new PagedRequest { PageNumber = pageNumber, PageSize = PageSize });

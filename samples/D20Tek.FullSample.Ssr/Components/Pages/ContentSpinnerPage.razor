@@ -1,0 +1,153 @@
+@page "/content-spinner"
+@inject NavigationManager Navigation
+
+<PageTitle>Content Spinner</PageTitle>
+
+<h3>ContentSpinner Component</h3>
+<p>A spinner alerts a user that content is being loaded or processed, and they should wait for the activity to complete.
+   This ContentSpinner shows and spins any render fragment passed as child content. The animation is pure CSS, so it
+   runs in static SSR without any script.</p>
+<p>The parameters form is a GET form: choose values and select <strong>Apply</strong>, and the page renders again with
+   the values from the query string.</p>
+<div class="d-flex align-items-center component-container">
+    <div class="p-2 interactivity-card">
+        <h5>Parameters</h5>
+        <form method="get" action="content-spinner" data-enhance>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <td><label for="option_content" style="margin-right: 5px;">Content</label></td>
+                        <td><input type="text" id="option_content" name="content" style="width: 150px;" value="@CurrentContent"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_size" style="margin-right: 5px;">Size</label></td>
+                        <td>
+                            <select id="option_size" name="size">
+                                @foreach (var (value, label) in SampleOptions.Sizes)
+                                {
+                                    <option value="@value" selected="@(value == CurrentSize)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_visible" style="margin-right: 5px;">IsVisible</label></td>
+                        <td><SwitchInput Id="option_visible" Name="visible" Checked="CurrentVisibility" Label="@ToggleLabel" /></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Apply</button>
+        </form>
+    </div>
+    <div class="p-2 flex-grow-1 justify-content-center" style="text-align: center">
+        <ContentSpinner Size="CurrentSize" IsVisible="CurrentVisibility">
+            <div style="display: table-cell; text-align: center; vertical-align: middle; width: inherit; height: inherit">
+                @CurrentContent
+            </div>
+        </ContentSpinner>
+    </div>
+</div>
+<hr />
+
+<h4>Default Content</h4>
+<p>This is a spinner with the default properties and styles, and some text to spin.</p>
+<pre><code>&lt;ContentSpinner&gt;Test!&lt;/ContentSpinner&gt;</code></pre>
+
+<ContentSpinner>
+    Test!
+</ContentSpinner>
+<hr />
+
+<h4>Image Spinner</h4>
+<p>This is a spinner with an image as content.</p>
+<pre><code>
+    &lt;ContentSpinner&gt;
+        &lt;img alt="fidget spinner" height=64 width=64 src="./images/fidget-spinner.png" /&gt;
+    &lt;/ContentSpinner&gt;
+</code></pre>
+
+<ContentSpinner>
+    <img alt="fidget spinner" height=64 width=64 src="images/fidget-spinner-green.png" />
+</ContentSpinner>
+<hr />
+
+<h4>Div Spinner</h4>
+<p>This is a spinner with more complex div as content.</p>
+<pre><code>
+    &lt;ContentSpinner&gt;
+    &lt;div style="display: table-cell; border: 2px solid darkgreen; background-color: lightgreen;
+        color: purple; border-radius: 10px; font-size: 16px; height: 96px; width: 96px;
+        text-align: center; vertical-align: middle"&gt;
+        Click Me!
+    &lt;/div&gt;
+    &lt;/ContentSpinner&gt;
+</code></pre>
+
+<ContentSpinner>
+    <div style="display: table-cell; border: 2px solid darkgreen; background-color: lightgreen; color: purple; border-radius: 10px; font-size: 16px; height: 96px; width: 96px; text-align: center; vertical-align: middle">
+        Click Me!
+    </div>
+</ContentSpinner>
+<hr />
+
+<h4>Spinner Visibility</h4>
+<p>This spinner allows changing of the IsVisible property to show and hide the spinner. In static SSR the toggle is a
+   link that flips the <code>spinnerVisible</code> query parameter.</p>
+<pre><code>&lt;ContentSpinner IsVisible=@@SpinnerVisible /&gt;</code></pre>
+<div class="row">
+    <div class="col-4">
+        <a id="toggle-visibility" class="btn btn-outline-secondary" href="@ToggleVisibilityHref">
+            Toggle Visibility
+        </a>
+    </div>
+    <div class="col-4" id="visibility-demo">
+        <ContentSpinner IsVisible="@CurrentSpinnerVisible">
+            Test...
+        </ContentSpinner>
+    </div>
+</div>
+<hr />
+
+<h4>Spinner Sizes</h4>
+<p>This is a content spinner with different size settings.</p>
+<pre><code>
+    &lt;ContentSpinner Size=Size.Medium&gt;
+        &lt;img alt="fidget spinner" src="./images/fidget-spinner.png" style="width: 100%; height: 100%" /&gt;
+    &lt;/ContentSpinner&gt;
+</code></pre>
+
+@foreach (var (size, _) in SampleOptions.Sizes)
+{
+    <ContentSpinner Size="size">
+        <img alt="fidget spinner" src="images/fidget-spinner-green.png" style="width: 100%; height: 100%" />
+    </ContentSpinner>
+}
+
+<hr />
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Content { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public string? SizeValue { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Visible { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? SpinnerVisible { get; set; }
+
+    private string CurrentContent => Content ?? "text...";
+
+    private Size CurrentSize => SampleOptions.ParseEnum(SizeValue, Size.Medium);
+
+    private bool CurrentVisibility => Visible ?? true;
+
+    private bool CurrentSpinnerVisible => SpinnerVisible ?? true;
+
+    private string ToggleLabel => CurrentVisibility ? "(visible)" : "(hidden)";
+
+    private string ToggleVisibilityHref =>
+        Navigation.GetUriWithQueryParameter("spinnerVisible", !CurrentSpinnerVisible);
+}

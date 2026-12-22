@@ -6,7 +6,8 @@
  * renders with a transparent background).
  */
 .d20tek-flyout-menu,
-.d20tek-flyout-menu__popup {
+.d20tek-flyout-menu__popup,
+.d20tek-popover-panel {
     --d20tek-menu-bg: #ffffff;
     --d20tek-menu-color: #1e1e1e;
     --d20tek-menu-border: 1px solid #d0d0d0;
@@ -47,12 +48,16 @@
  */
 .d20tek-flyout-menu.d20tek-menu--dark,
 .d20tek-flyout-menu__popup.d20tek-menu--dark,
+.d20tek-popover-panel.d20tek-menu--dark,
 [data-theme="dark"] .d20tek-flyout-menu,
 [data-theme="dark"] .d20tek-flyout-menu__popup,
+[data-theme="dark"] .d20tek-popover-panel,
 [data-bs-theme="dark"] .d20tek-flyout-menu,
 [data-bs-theme="dark"] .d20tek-flyout-menu__popup,
+[data-bs-theme="dark"] .d20tek-popover-panel,
 .dark .d20tek-flyout-menu,
-.dark .d20tek-flyout-menu__popup {
+.dark .d20tek-flyout-menu__popup,
+.dark .d20tek-popover-panel {
     --d20tek-menu-bg: #1e1e1e;
     --d20tek-menu-color: #e6e6e6;
     --d20tek-menu-border: 1px solid #333333;
@@ -64,7 +69,8 @@
 
 @media (prefers-color-scheme: dark) {
     [data-theme="auto"] .d20tek-flyout-menu,
-    [data-theme="auto"] .d20tek-flyout-menu__popup {
+    [data-theme="auto"] .d20tek-flyout-menu__popup,
+    [data-theme="auto"] .d20tek-popover-panel {
         --d20tek-menu-bg: #1e1e1e;
         --d20tek-menu-color: #e6e6e6;
         --d20tek-menu-border: 1px solid #333333;
@@ -90,7 +96,12 @@
     display: inline-flex;
 }
 
-.d20tek-flyout-menu__trigger__button {
+/*
+ * The built-in trigger look. PopoverMenu applies it (--default) only when no TriggerCssClass is set, so app
+ * classes such as Bootstrap's .btn aren't overridden by this later stylesheet.
+ */
+.d20tek-flyout-menu__trigger__button,
+.d20tek-popover-menu__trigger--default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -105,11 +116,13 @@
     line-height: 0;
 }
 
-.d20tek-flyout-menu__trigger__button:hover {
+.d20tek-flyout-menu__trigger__button:hover,
+.d20tek-popover-menu__trigger--default:hover {
     background: var(--d20tek-menu-item-hover-bg);
 }
 
-.d20tek-flyout-menu__trigger__button:focus-visible {
+.d20tek-flyout-menu__trigger__button:focus-visible,
+.d20tek-popover-menu__trigger--default:focus-visible {
     outline: 2px solid var(--d20tek-menu-focus-ring);
     outline-offset: 2px;
 }
@@ -118,7 +131,8 @@
     background: var(--d20tek-menu-item-active-bg);
 }
 
-.d20tek-flyout-menu__trigger__button:disabled {
+.d20tek-flyout-menu__trigger__button:disabled,
+.d20tek-popover-menu__trigger--default:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -272,5 +286,166 @@
 @media (prefers-reduced-motion: reduce) {
     .d20tek-flyout-menu__popup--animate {
         animation: none;
+    }
+}
+
+/*
+ * PopoverPanel: a popover="auto" disclosure for arbitrary content (navigation, search forms). The browser
+ * handles open/close, light dismiss, Esc and focus return; these rules handle the trigger, the icon swap and
+ * the placement. The panel stays a DOM descendant of .d20tek-popover-panel while in the top layer, so it
+ * inherits the tokens declared on the wrapper.
+ */
+.d20tek-popover-panel {
+    display: inline-block;
+}
+
+.d20tek-popover-panel__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* The built-in look; omitted when the app passes TriggerCssClass (e.g. Bootstrap .btn classes). */
+.d20tek-popover-panel__trigger--default {
+    min-inline-size: var(--d20tek-menu-min-tap-size, 40px);
+    min-block-size: var(--d20tek-menu-min-tap-size, 40px);
+    padding: 0.25rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--d20tek-menu-radius, 0.5rem);
+}
+
+.d20tek-popover-panel__trigger--default:hover {
+    background: var(--d20tek-menu-item-hover-bg);
+}
+
+.d20tek-popover-panel__trigger--default:focus-visible {
+    outline: 2px solid var(--d20tek-menu-focus-ring);
+    outline-offset: 2px;
+}
+
+.d20tek-popover-panel__icon-open,
+.d20tek-popover-panel__icon-close {
+    display: inline-flex;
+    line-height: 0;
+}
+
+/* Swap to the close icon while the panel is open (only when a close icon is rendered). */
+.d20tek-popover-panel__icon-close,
+.d20tek-popover-panel:has(> .d20tek-popover-panel__panel:popover-open) .d20tek-popover-panel__icon-open:not(:only-child) {
+    display: none;
+}
+
+.d20tek-popover-panel:has(> .d20tek-popover-panel__panel:popover-open) .d20tek-popover-panel__icon-close {
+    display: inline-flex;
+}
+
+.d20tek-popover-panel:has(> .d20tek-popover-panel__panel:popover-open) .d20tek-popover-panel__trigger--default {
+    background: var(--d20tek-menu-item-active-bg);
+}
+
+/* A panel or menu is not modal: keep its backdrop clear even when an app (or Modal.css) styles ::backdrop globally. */
+.d20tek-popover-panel__panel::backdrop,
+.d20tek-popover-menu__popup::backdrop {
+    background: transparent;
+}
+
+/*
+ * PopoverMenu: the popup keeps the FlyoutMenu popup look (.d20tek-flyout-menu__popup);
+ * these rules only reset the browser's default popover placement (centered with margin: auto, inset: 0).
+ */
+.d20tek-popover-menu__popup {
+    inset: auto;
+    margin: var(--d20tek-menu-offset, 6px);
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100vh - 1rem);
+}
+
+.d20tek-popover-menu:has(> .d20tek-popover-menu__popup:popover-open) .d20tek-popover-menu__trigger--default {
+    background: var(--d20tek-menu-item-active-bg);
+}
+
+/* Reset the browser's default popover styles (centered with margin: auto, inset: 0, border, padding). */
+.d20tek-popover-panel__panel {
+    position: fixed;
+    inset: auto;
+    margin: var(--d20tek-menu-offset, 6px);
+    padding: 0.75rem;
+    min-inline-size: var(--d20tek-menu-min-width, 12rem);
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100vh - 1rem);
+    overflow: auto;
+    color: var(--d20tek-menu-color);
+    background: var(--d20tek-menu-bg);
+    border: var(--d20tek-menu-border);
+    border-radius: var(--d20tek-menu-radius, 0.5rem);
+    box-shadow: var(--d20tek-menu-shadow);
+}
+
+@supports (anchor-name: --a) {
+    .d20tek-popover-panel__panel,
+    .d20tek-popover-menu__popup {
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+
+    .d20tek-popover-menu__popup--no-flip {
+        position-try-fallbacks: none;
+    }
+
+    .d20tek-popover-panel__panel--bottom-start, .d20tek-popover-menu__popup--bottom-start { position-area: bottom span-right; }
+    .d20tek-popover-panel__panel--bottom-end, .d20tek-popover-menu__popup--bottom-end { position-area: bottom span-left; }
+    .d20tek-popover-panel__panel--top-start, .d20tek-popover-menu__popup--top-start { position-area: top span-right; }
+    .d20tek-popover-panel__panel--top-end, .d20tek-popover-menu__popup--top-end { position-area: top span-left; }
+    .d20tek-popover-panel__panel--left-start, .d20tek-popover-menu__popup--left-start { position-area: left span-bottom; }
+    .d20tek-popover-panel__panel--left-end, .d20tek-popover-menu__popup--left-end { position-area: left span-top; }
+    .d20tek-popover-panel__panel--right-start, .d20tek-popover-menu__popup--right-start { position-area: right span-bottom; }
+    .d20tek-popover-panel__panel--right-end, .d20tek-popover-menu__popup--right-end { position-area: right span-top; }
+
+    /* Offset only on the placement side, so the popup stays flush with the anchor's aligned edge. */
+    .d20tek-popover-panel__panel--bottom-start, .d20tek-popover-menu__popup--bottom-start,
+    .d20tek-popover-panel__panel--bottom-end, .d20tek-popover-menu__popup--bottom-end,
+    .d20tek-popover-panel__panel--top-start, .d20tek-popover-menu__popup--top-start,
+    .d20tek-popover-panel__panel--top-end, .d20tek-popover-menu__popup--top-end {
+        margin: var(--d20tek-menu-offset, 6px) 0;
+    }
+
+    .d20tek-popover-panel__panel--left-start, .d20tek-popover-menu__popup--left-start,
+    .d20tek-popover-panel__panel--left-end, .d20tek-popover-menu__popup--left-end,
+    .d20tek-popover-panel__panel--right-start, .d20tek-popover-menu__popup--right-start,
+    .d20tek-popover-panel__panel--right-end, .d20tek-popover-menu__popup--right-end {
+        margin: 0 var(--d20tek-menu-offset, 6px);
+    }
+
+    /* Directly below the anchor (the trigger, or the AnchorName element), at its width. */
+    .d20tek-popover-panel__panel--full-width {
+        /* The browser default popover style is width: fit-content, so size from the anchor explicitly. */
+        top: anchor(bottom);
+        left: anchor(left);
+        width: anchor-size(width);
+        margin: 0;
+        min-inline-size: 0;
+        max-inline-size: none;
+        border-radius: 0 0 var(--d20tek-menu-radius, 0.5rem) var(--d20tek-menu-radius, 0.5rem);
+        position-try-fallbacks: none;
+    }
+}
+
+/* Without anchor positioning: a fixed panel or menu near the top right, or a full-viewport-width drawer. */
+@supports not (anchor-name: --a) {
+    .d20tek-popover-panel__panel,
+    .d20tek-popover-menu__popup {
+        top: var(--d20tek-popover-panel-top, 3.5rem);
+        right: 0.5rem;
+    }
+
+    .d20tek-popover-panel__panel--full-width {
+        left: 0;
+        right: 0;
+        width: auto;
+        margin: 0;
+        max-inline-size: none;
+        border-radius: 0;
     }
 }

@@ -35,12 +35,18 @@ internal static class MenuMarkup
 
     public static void RenderLink(
         RenderTreeBuilder builder, string label, string? icon, RenderFragment? iconContent, bool isDisabled, 
-        bool isDestructive, string? ariaLabel, string href, string? target, EventCallback onClick)
+        bool isDestructive, string? ariaLabel, string href, string? target, EventCallback onClick,
+        bool rovingTabIndex = true)
     {
         builder.OpenElement(0, "a");
         builder.AddAttribute(1, "role", "menuitem");
         builder.AddAttribute(2, "class", ItemCss(isDestructive, isDisabled));
-        builder.AddAttribute(3, "tabindex", "-1");
+
+        // PopoverMenu links stay in the Tab order, so the menu is usable without its optional script.
+        if (rovingTabIndex)
+        {
+            builder.AddAttribute(3, "tabindex", "-1");
+        }
 
         if (isDisabled)
         {

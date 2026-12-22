@@ -1,0 +1,87 @@
+@page "/result-view"
+@using D20Tek.Functional
+@using D20Tek.FullSample.Ssr.Services
+
+<PageTitle>Result View</PageTitle>
+
+<h3>ResultView Component</h3>
+<p>The <code>ResultView</code> is a render-branching container that selects its UI based on the state of a
+   <code>Result&lt;T&gt;</code>. The caller supplies the markup for each state through the
+   <code>Loading</code>, <code>Success</code>, <code>Failure</code>, and <code>Empty</code> slots. Unlike
+   <code>ResultAlert</code>, it also models a pending/loading state, making it well suited to whole-page or
+   data-loading scenarios.</p>
+<p>In static SSR the state controls are links that set the <code>state</code> query parameter. A static page renders
+   once, so the interactive sample's "Simulate Loading" (loading, then success after a delay) becomes a link that
+   renders the <code>Loading</code> template.</p>
+
+<div class="btn-toolbar mb-3" role="toolbar" aria-label="Result state controls">
+    <div class="btn-group me-2" role="group">
+        <a class="btn btn-success" href="result-view?state=success">Show Success</a>
+        <a class="btn btn-danger" href="result-view?state=failure">Show Failure</a>
+        <a class="btn btn-primary" href="result-view?state=loading">Show Loading</a>
+        <a class="btn btn-secondary" href="result-view">Reset</a>
+    </div>
+</div>
+
+<p>Current state: <strong id="current-state">@_currentState</strong></p>
+
+<div class="border rounded p-3" id="result-view">
+    <ResultView T="RegistrationModel"
+                Result="_result"
+                IsLoading="@(State == "loading")"
+                OnStateChanged="HandleStateChanged">
+        <Loading>
+            <div class="d-flex align-items-center">
+                <div class="spinner-border text-primary me-2" role="status" aria-hidden="true"></div>
+                <span>Loading registration...</span>
+            </div>
+        </Loading>
+        <Success Context="value">
+            <div class="alert alert-success mb-0" role="alert">
+                <h5 class="alert-heading">Welcome, @value.Name!</h5>
+                <p class="mb-0">We sent a confirmation to <strong>@value.Email</strong>.</p>
+            </div>
+        </Success>
+        <Failure Context="errors">
+            <div class="alert alert-danger mb-0" role="alert">
+                <h5 class="alert-heading">Registration failed</h5>
+                <ul class="mb-0">
+                    @foreach (var error in errors)
+                    {
+                        <li><code>@error.Code</code> &mdash; @error.Message</li>
+                    }
+                </ul>
+            </div>
+        </Failure>
+        <Empty>
+            <p class="text-muted mb-0">No result yet. Use the links above to set a state.</p>
+        </Empty>
+    </ResultView>
+</div>
+
+@code {
+    private ResultViewState _currentState = ResultViewState.Empty;
+    private Result<RegistrationModel>? _result;
+
+    [SupplyParameterFromQuery]
+    public string? State { get; set; }
+
+    // Build the result once per request: ResultView raises OnStateChanged when it gets a different Result instance,
+    // and that callback re-renders this page, so a property that creates a new Result on each render never settles.
+    protected override void OnParametersSet() => _result = CreateResult(State);
+
+    private static Result<RegistrationModel>? CreateResult(string? state) => state switch
+    {
+        "success" => Result<RegistrationModel>.Success(
+            new RegistrationModel { Name = "Ada Lovelace", Email = "ada@example.com" }),
+        "failure" => Result<RegistrationModel>.Failure(
+        [
+            Error.Validation(nameof(RegistrationModel.Name), "Name is required."),
+            Error.Validation(nameof(RegistrationModel.Email), "Email must be a valid email address.")
+        ]),
+        _ => null
+    };
+
+    // OnStateChanged fires from ResultView's lifecycle, so it still runs during the static render.
+    private void HandleStateChanged(ResultViewState state) => _currentState = state;
+}

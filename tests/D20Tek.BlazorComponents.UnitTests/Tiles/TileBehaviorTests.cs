@@ -21,10 +21,23 @@ public class TileBehaviorTests
     }
 
     [TestMethod]
-    public void ImageError_FallsBackToAvatar()
+    public void Render_WithoutClickedHandler_OmitsOnClick()
     {
         // Arrange
         var ctx = new BunitContext();
+
+        // Act
+        var comp = ctx.Render<Tile>(p => p.Add(t => t.Title, "Hello"));
+
+        // Assert
+        Assert.IsFalse(comp.Find("button").HasAttribute("blazor:onclick"));
+    }
+
+    [TestMethod]
+    public void ImageError_FallsBackToAvatar()
+    {
+        // Arrange
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<Tile>(p => p
             .Add(t => t.Title, "Mountain Retreat")
             .Add(t => t.ImageUrl, "https://example.com/missing.png"));

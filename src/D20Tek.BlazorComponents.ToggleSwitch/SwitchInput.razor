@@ -1,0 +1,19 @@
+@inherits BaseComponent
+
+@if (IsVisible)
+{
+    <div @attributes="@RemainingAttributes" class="@CssClass" style="@CssStyles">
+        <input type="checkbox" role="switch" class="switch-input__control" id="@InputId" name="@Name" value="@Value"
+               checked="@Checked" disabled="@Disabled" aria-describedby="@AriaDescribedBy" />
+        @if (EmitHiddenFalse && !Disabled)
+        {
+            @* After the checkbox: Blazor's form and query binding take the first value, so a checked switch submits
+               "true" and an unchecked one submits only this "false". *@
+            <input type="hidden" name="@Name" value="false" />
+        }
+        @if (!string.IsNullOrEmpty(Label))
+        {
+            <label class="switch-input__label" for="@InputId">@Label</label>
+        }
+    </div>
+}

@@ -7,7 +7,7 @@ public partial class TimerOtherTests
     public void OnTimerChanged()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
 
         // act
@@ -21,7 +21,7 @@ public partial class TimerOtherTests
     public void ResetTimer()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
 
         // act
@@ -36,7 +36,7 @@ public partial class TimerOtherTests
     public void SetOutOfRangeDuration()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
 
         // act - assert
@@ -49,7 +49,7 @@ public partial class TimerOtherTests
     public void SetOutOfRangeWarning()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
 
         // act -assert
@@ -64,7 +64,7 @@ public partial class TimerOtherTests
     {
         // arrange
         var eventCalled = false;
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>(parameters =>
             parameters.Add(p => p.TimerDuration, 1)
                       .Add(p => p.TimerExpired, () => { eventCalled = true; }));
@@ -81,7 +81,7 @@ public partial class TimerOtherTests
     public void OnTimerChanged_AfterDispose_DoesNotProcessTick()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
         var before = comp.Instance.TimeRemaining;
         comp.Instance.Dispose();
@@ -99,7 +99,7 @@ public partial class TimerOtherTests
     {
         // arrange
         var eventCalled = false;
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>(parameters =>
             parameters.Add(p => p.TimerDuration, 1)
                       .Add(p => p.TimerExpired, [ExcludeFromCodeCoverage]() => { eventCalled = true; }));
@@ -116,7 +116,7 @@ public partial class TimerOtherTests
     public void Dispose()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = ctx.Render<BlazorComponents.Timer>();
 
         // act
@@ -130,7 +130,7 @@ public partial class TimerOtherTests
     public void Dispose_WithNullTimer()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
         var comp = new BlazorComponents.Timer();
 
         // act

@@ -8,7 +8,7 @@ internal static class PagerAccessor
 
     public static void SetPageSize(Pager pager, int value)
     {
-        var field = typeof(Pager).GetField("_pageSize", InstanceNonPublic);
+        var field = typeof(PagerBase).GetField("_pageSize", InstanceNonPublic);
         field!.SetValue(pager, value);
     }
 }

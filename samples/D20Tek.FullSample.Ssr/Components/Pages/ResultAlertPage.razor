@@ -1,0 +1,50 @@
+@page "/result-alert"
+@using D20Tek.Functional
+
+<PageTitle>Result Alert</PageTitle>
+
+<h3>ResultAlert Component</h3>
+<p>The <code>ResultAlert</code> renders a success or error alert based on the state of a <code>Result&lt;T&gt;</code>.
+   Static SSR has no event handlers, so the alert omits its close button even when <code>ShowCloseButton</code> is
+   set; everything else renders as usual. Pick an outcome below: each is a plain link that sets the
+   <code>outcome</code> query parameter.</p>
+
+<nav class="mb-3" aria-label="Outcome">
+    <a class="btn btn-outline-success btn-sm" href="result-alert?outcome=success">Show success</a>
+    <a class="btn btn-outline-danger btn-sm ms-2" href="result-alert?outcome=failure">Show failure</a>
+    <a class="btn btn-outline-secondary btn-sm ms-2" href="result-alert">Clear</a>
+</nav>
+
+<h5>Default alert</h5>
+<ResultAlert T="RegistrationModel" Result="Result">
+    <EmptyContent><p class="text-muted">No result yet: choose an outcome above.</p></EmptyContent>
+</ResultAlert>
+
+<h5 class="mt-4">With <code>ShowCloseButton="true"</code> (hidden in static SSR)</h5>
+<ResultAlert T="RegistrationModel" Result="Result" ShowCloseButton="true" Bordered="true">
+    <EmptyContent><p class="text-muted">No result yet: choose an outcome above.</p></EmptyContent>
+</ResultAlert>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Outcome { get; set; }
+
+    private Result<RegistrationModel>? Result => Outcome switch
+    {
+        "success" => Result<RegistrationModel>.Success(
+            new RegistrationModel { Name = "Ada Lovelace", Email = "ada@example.com" }),
+        "failure" => Result<RegistrationModel>.Failure(
+        [
+            Error.Validation(nameof(RegistrationModel.Name), "Name is required."),
+            Error.Validation(nameof(RegistrationModel.Email), "Email must be a valid email address.")
+        ]),
+        _ => null
+    };
+
+    private sealed class RegistrationModel
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string Email { get; set; } = string.Empty;
+    }
+}

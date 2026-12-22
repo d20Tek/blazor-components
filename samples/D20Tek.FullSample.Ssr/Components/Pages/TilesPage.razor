@@ -1,0 +1,43 @@
+@page "/tiles"
+
+<PageTitle>Tiles</PageTitle>
+
+<h3>LinkTile</h3>
+<p>In static SSR, <code>LinkTile</code> renders a plain anchor that navigates with enhanced navigation. With no
+   <code>Clicked</code> handler it attaches no click event, and without an <code>onerror</code> handler the image is
+   layered over the abbreviation avatar, so a broken image falls back to the avatar. The button-based
+   <code>Tile</code> needs interactivity for its <code>Clicked</code> event, so use <code>LinkTile</code> in static
+   SSR apps.</p>
+
+@if (!string.IsNullOrWhiteSpace(Selected))
+{
+    <div class="alert alert-info">Last selected: <strong>@Selected</strong></div>
+}
+
+<div class="d-flex flex-wrap gap-3">
+    <LinkTile Title="Mountain Retreat"
+              Description="A quiet cabin nestled high in the alpine forest, perfect for a weekend escape away from the city."
+              ImageUrl="images/mountain.svg"
+              Href="tiles?selected=Mountain%20Retreat" />
+
+    <LinkTile Title="Ada Lovelace"
+              Description="Pioneering mathematician often regarded as the first computer programmer. Opens in a new tab."
+              Href="https://en.wikipedia.org/wiki/Ada_Lovelace"
+              Target="_blank" />
+
+    <LinkTile Title="Broken Image Example"
+              Description="This tile points at a missing image, so the abbreviation avatar shows through."
+              ImageUrl="https://example.invalid/missing.png"
+              AbbreviationColor="#2f855a"
+              Href="tiles?selected=Broken%20Image%20Example" />
+
+    <LinkTile Title="Result Alert Demo"
+              Description="An icon tile that links to another page in this sample."
+              IconCssClass="oi oi-check"
+              Href="result-alert" />
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Selected { get; set; }
+}

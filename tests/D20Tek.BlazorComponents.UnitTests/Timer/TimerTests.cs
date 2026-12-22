@@ -7,7 +7,7 @@ public partial class TimerTests
     public void DefaultRender()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>();
@@ -21,7 +21,7 @@ public partial class TimerTests
     public void Render_WithParameters()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>(parameters =>
@@ -50,7 +50,7 @@ public partial class TimerTests
     public void Render_WithWarningColor()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>(parameters => parameters.Add(p => p.WarningThreshold, 30));
@@ -64,7 +64,7 @@ public partial class TimerTests
     public void Render_WithExpirationMessage()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>(parameters =>
@@ -80,7 +80,7 @@ public partial class TimerTests
     public void Render_WithSizeLarge()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>(parameters => parameters.Add(p => p.Size, Size.Large));
@@ -94,7 +94,7 @@ public partial class TimerTests
     public void Render_WithSizeSmall()
     {
         // arrange
-        var ctx = new BunitContext();
+        var ctx = new BunitContext().UseInteractiveRenderer();
 
         // act
         var comp = ctx.Render<BlazorComponents.Timer>(parameters => parameters.Add(p => p.Size, Size.Small));

@@ -1,0 +1,161 @@
+@page "/countdown-timer"
+@inject NavigationManager Navigation
+
+<PageTitle>Countdown Timer</PageTitle>
+
+<h3>CountdownTimer Component</h3>
+<p>A countdown timer shows the remaining time to a specific event. When the target is reached, it shows an expiration message instead.</p>
+<p>In static SSR the server renders the remaining time to the target, and the optional <code>Timer.ssr.js</code> script
+   (included in this app) counts it down in the browser. The script counts from the time the server computed rather
+   than from the target itself, so a wrong clock on the visitor's machine doesn't skew it. At zero it shows the
+   expiration message and raises a <code>d20tek:timer-expired</code> DOM event in place of the <code>TimerExpired</code>
+   callback. The parameters form is a GET form: <strong>Apply</strong> renders the page again with a new target.</p>
+<div class="d-flex align-items-center component-container">
+    <div class="p-2 interactivity-card">
+        <h5>Parameters</h5>
+        <form method="get" action="countdown-timer" data-enhance>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <td><label for="option_target" style="margin-right: 5px;">CountdownTarget</label></td>
+                        <td>
+                            <select id="option_target" name="target">
+                                @foreach (var (seconds, label) in _targets)
+                                {
+                                    <option value="@seconds" selected="@(seconds == CurrentTargetSeconds)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_expiration" style="margin-right: 5px;">ExpirationMessage</label></td>
+                        <td><input type="text" id="option_expiration" name="expiration" style="width: 150px;" value="@CurrentExpiration"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_label" style="margin-right: 5px;">LabelText</label></td>
+                        <td><input type="text" id="option_label" name="label" style="width: 150px;" value="@CurrentLabel"></td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_size" style="margin-right: 5px;">Size</label></td>
+                        <td>
+                            <select id="option_size" name="size">
+                                @foreach (var (value, label) in SampleOptions.Sizes)
+                                {
+                                    <option value="@value" selected="@(value == CurrentSize)">@label</option>
+                                }
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="option_visible" style="margin-right: 5px;">IsVisible</label></td>
+                        <td><SwitchInput Id="option_visible" Name="visible" Checked="CurrentVisibility" Label="@ToggleLabel" /></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Apply</button>
+        </form>
+    </div>
+    <div class="p-2 flex-grow-1 justify-content-center" style="text-align: center" id="options-demo">
+        <CountdownTimer CountdownTarget="_now.AddSeconds(CurrentTargetSeconds)"
+                        ExpirationMessage="@CurrentExpiration"
+                        LabelText="@CurrentLabel"
+                        Size="CurrentSize"
+                        IsVisible="CurrentVisibility" />
+    </div>
+</div>
+<hr />
+
+<h4>Default CountdownTimer</h4>
+<p>This is a countdown timer with default properties and styles.</p>
+<pre><code>&lt;CountdownTimer /&gt;</code></pre>
+<CountdownTimer id="default-countdown" />
+<hr />
+
+<h4>CountdownTimer Visibility</h4>
+<p>This timer shows how to change the IsVisible property to show and hide. In static SSR the toggle is a link that flips
+   the <code>timerVisible</code> query parameter.</p>
+<pre><code>&lt;CountdownTimer IsVisible=@@TimerVisible /&gt;</code></pre>
+<div class="row">
+    <div class="col">
+        <a id="toggle-visibility" class="btn btn-outline-secondary" href="@ToggleVisibilityHref">
+            Toggle Visibility
+        </a>
+    </div>
+    <div class="col" id="visibility-demo">
+        <CountdownTimer IsVisible="CurrentTimerVisible" />
+    </div>
+</div>
+<hr />
+
+<h4>CountdownTimer With Countdown Target</h4>
+<p>You can set the countdown timer to a DateTimeOffset and allow the timer to count to it.</p>
+<pre><code>&lt;CountdownTimer CountdownTarget=@@_birthdate LabelText="Next birthday:" ExpirationMessage="Happy Birthday!" /&gt;</code></pre>
+<CountdownTimer id="birthday-countdown" CountdownTarget="_birthdate" LabelText="Next birthday:" ExpirationMessage="Happy Birthday!" />
+<hr />
+
+<h4>CountdownTimer Expiration Message</h4>
+<p>Here's how you customize the timer's expiration message.</p>
+<pre><code>&lt;CountdownTimer CountdownTarget=@@(DateTimeOffset.Now.AddSeconds(10)) ExpirationMessage="Finished!" /&gt;</code></pre>
+<CountdownTimer id="expiring-countdown" CountdownTarget="_now.AddSeconds(10)" ExpirationMessage="Finished!" />
+<hr />
+
+<h4>CountdownTimer Styling</h4>
+<p>Here's how you customize the timer with custom styling.</p>
+<pre><code>&lt;CountdownTimer class="col-6 text-center" style="font-size: 24px; font-weight: bold; color: darkgray"  /&gt;</code></pre>
+<div class="row">
+    <CountdownTimer class="col-6 text-center" style="font-size: 24px; font-weight: bold; color: darkgray" />
+</div>
+<hr />
+
+<h4>CountdownTimer With Size</h4>
+<p>You can set the countdown timer to a set of predetermined sizes.</p>
+<pre><code>&lt;CountdownTimer Size=Size.Small LabelText="Font-size (small):" /&gt;</code></pre>
+<CountdownTimer Size=Size.ExtraSmall LabelText="Font-size (extra-small):" />
+<CountdownTimer Size=Size.Small LabelText="Font-size (small):" />
+<CountdownTimer Size=Size.Medium LabelText="Font-size (medium):" />
+<CountdownTimer Size=Size.Large LabelText="Font-size (large):" />
+<CountdownTimer Size=Size.ExtraLarge LabelText="Font-size (extra-large):" />
+<hr />
+
+@code {
+    private static readonly (int Seconds, string Label)[] _targets =
+        [(10, "10 sec"), (60, "1 min"), (300, "5 min"), (3600, "1 hour"), (86400, "1 day")];
+
+    private readonly DateTimeOffset _birthdate = new(2022, 5, 3, 8, 0, 0, new TimeSpan(-8, 0, 0));
+    private readonly DateTimeOffset _now = DateTimeOffset.Now;
+
+    [SupplyParameterFromQuery]
+    public int? Target { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Expiration { get; set; }
+
+    [SupplyParameterFromQuery(Name = "label")]
+    public string? LabelValue { get; set; }
+
+    [SupplyParameterFromQuery(Name = "size")]
+    public string? SizeValue { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Visible { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? TimerVisible { get; set; }
+
+    // Query values come from the URL, so keep them to the form's choices.
+    private int CurrentTargetSeconds => Target is int value && _targets.Any(t => t.Seconds == value) ? value : 3600;
+
+    private string CurrentExpiration => string.IsNullOrWhiteSpace(Expiration) ? "Done!" : Expiration;
+
+    private string CurrentLabel => LabelValue ?? "Label text:";
+
+    private Size CurrentSize => SampleOptions.ParseEnum(SizeValue, Size.Medium);
+
+    private bool CurrentVisibility => Visible ?? true;
+
+    private bool CurrentTimerVisible => TimerVisible ?? true;
+
+    private string ToggleLabel => CurrentVisibility ? "(visible)" : "(hidden)";
+
+    private string ToggleVisibilityHref => Navigation.GetUriWithQueryParameter("timerVisible", !CurrentTimerVisible);
+}

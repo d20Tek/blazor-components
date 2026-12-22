@@ -1,0 +1,40 @@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            @* Confirms at a glance that pages render statically: this should read "Static". *@
+            <span class="render-mode" title="Active renderer">
+                Renderer: <strong>@RendererInfo.Name</strong>@(RendererInfo.IsInteractive ? " (interactive)" : null)
+            </span>
+            <DialogTrigger DialogId="sample-help" class="btn btn-link help-trigger" aria-label="Help">
+                <span class="oi oi-question-mark" aria-hidden="true"></span>
+            </DialogTrigger>
+            <ThemeToggle />
+            <a href="https://d20tek.com/projects/blazor-components" target="_blank">About</a>
+        </div>
+
+        @* The layout's help dialog: a StaticDialog opened by the DialogTrigger above, with no interactivity. *@
+        <StaticDialog Id="sample-help" Title="About this sample" Summary="Static SSR with d20Tek components."
+                      LightDismiss="true">
+            <ChildContent>
+                <p>Every page renders on the server with no interactive render mode. Links and forms use enhanced
+                   navigation from <code>blazor.web.js</code>, and dialogs and panels use browser features such as
+                   invoker commands and the Popover API.</p>
+                <p>The optional <code>Modal.ssr.js</code> and <code>Menu.ssr.js</code> scripts add fallbacks and close
+                   open dialogs and panels when navigation starts.</p>
+            </ChildContent>
+            <FooterContent>
+                <a href="" class="btn btn-link btn-sm">Back to the component list</a>
+            </FooterContent>
+        </StaticDialog>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
